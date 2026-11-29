@@ -48,15 +48,11 @@ flowchart LR
 
 The high-cost model is only marginally better than "rank by last year's spend" in this data. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines.
 
-### Recommendations (annual impact, planning scenarios)
+### Recommendations (planning scenarios, hypothetical annual values)
 
-1. Pre-submission prior-authorization check, about $1.2M
-2. Steer routine out-of-network care in network, about $308K
-3. Care management for predicted high-cost members, about $236K
-4. Filing-deadline alerts, about $195K
-5. Redirect low-acuity ED visits, about $78K
-6. Review outlier billing providers, about $70K
-7. Work the highest denial-risk claims pre-submission (not dollar-sized; needs a pilot)
+These are scenarios for human review on synthetic data, not forecasts or directives. Denied billed amounts are charges, not collectible savings, so they are converted to allowed-amount terms before sizing. Nothing blocks submissions or restricts clinical care; ED and care-management items need clinical review.
+
+The dashboard's Recommendations tab lists seven items: prior-authorization status review before submission, filing-deadline monitoring, out-of-network use review, plan access support for non-emergency ED use (moderate severity is not low acuity), outlier-provider billing review, voluntary care-management outreach, and routing high denial-risk claims to a coder. Each shows its assumption, a caveat and a dollar value that is hypothetical.
 
 Every figure comes with the assumption that produced it (for example "60% of missing-PA denials are preventable"). Change them in `config.py`.
 

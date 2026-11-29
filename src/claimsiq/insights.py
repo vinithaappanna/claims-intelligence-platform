@@ -47,26 +47,31 @@ def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, hi
     den = {r[0]: (r[1], r[2]) for r in con.execute(
         "SELECT denial_reason, COUNT(*), SUM(billed_amount) FROM fact_claim WHERE is_denied = 1 GROUP BY 1").fetchall()}
     total_denied = sum(v[1] for v in den.values())
+    # Denied BILLED dollars are charges, not money a plan or provider could collect. Convert to an
+    # allowed-amount equivalent with the overall allowed/billed ratio before sizing any scenario.
+    ab = con.execute("SELECT SUM(allowed_amount) / SUM(billed_amount) FROM fact_claim").fetchone()[0]
 
     pa_n, pa_d = den.get("Missing prior authorization", (0, 0.0))
     if pa_d:
         recs.append({
-            "id": "pa-precheck", "title": "Add a pre-submission prior-authorization check",
+            "id": "pa-precheck", "title": "Review prior-authorization status before claims are submitted",
             "finding": f"Missing prior authorization is {pa_d / total_denied:.0%} of denied billed dollars "
-                       f"(${pa_d:,.0f} across {pa_n:,} claims) while accounting for only {pa_n / sum(v[0] for v in den.values()):.0%} of denials by count.",
-            "annual_impact_usd": round(pa_d * ann * a.pa_denial_overturn_rate, 0),
-            "assumption": f"{a.pa_denial_overturn_rate:.0%} of these denials prevented by an eligibility/PA check before submission",
-            "action": "Block submission of PA-required procedures (MRI, CT, surgery, infusion) without an authorization number.",
+                       f"(${pa_d:,.0f} billed across {pa_n:,} claims; billed charges are not collectible dollars) while accounting for only {pa_n / sum(v[0] for v in den.values()):.0%} of denials by count.",
+            "annual_impact_usd": round(pa_d * ab * ann * a.pa_denial_overturn_rate, 0),
+            "assumption": f"Denied billed dollars converted to allowed-amount terms (x{ab:.2f}); {a.pa_denial_overturn_rate:.0%} of these denials avoided by checking authorization status earlier",
+            "caveat": "Scenario only. A denial avoided is not guaranteed payment: the service must still be covered and medically appropriate.",
+            "action": "Pilot a pre-submission worklist that flags PA-required services without an authorization on file, so staff can obtain it or confirm the claim. Nothing is blocked automatically and no clinical access is restricted.",
             "owner": "Revenue cycle", "effort": "Low", "evidence": "Denials tab: denied dollars by reason"})
 
     late_n, late_d = den.get("Timely filing exceeded", (0, 0.0))
     if late_d:
         recs.append({
-            "id": "timely-filing", "title": "Alert on claims approaching the filing deadline",
-            "finding": f"{late_n:,} claims (${late_d:,.0f} billed) were denied for timely filing; submit lag over 90 days is the trigger.",
-            "annual_impact_usd": round(late_d * ann * a.timely_filing_prevent_rate, 0),
-            "assumption": f"{a.timely_filing_prevent_rate:.0%} preventable with day-60 submission alerts",
-            "action": "Daily aging report on unsubmitted encounters, escalate at day 60.",
+            "id": "timely-filing", "title": "Monitor encounters approaching the filing deadline",
+            "finding": f"{late_n:,} claims (${late_d:,.0f} billed, not collectible dollars) were denied for timely filing; submit lag over 90 days is the trigger.",
+            "annual_impact_usd": round(late_d * ab * ann * a.timely_filing_prevent_rate, 0),
+            "assumption": f"Billed converted to allowed terms (x{ab:.2f}); {a.timely_filing_prevent_rate:.0%} avoidable with day-60 submission alerts",
+            "caveat": "Scenario only; some late filings have valid causes and may still be denied.",
+            "action": "Review a daily aging report of unsubmitted encounters and follow up with provider offices at day 60.",
             "owner": "Provider relations", "effort": "Low", "evidence": "Denials tab; provider late-submit share"})
 
     oon = con.execute("SELECT SUM(allowed_amount), COUNT(*) FROM fact_claim WHERE in_network = 0 AND is_denied = 0").fetchone()
@@ -74,23 +79,25 @@ def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, hi
     if oon[0]:
         save = oon[0] * ann * a.oon_steer_share * a.oon_discount
         recs.append({
-            "id": "oon-steering", "title": "Steer routine out-of-network care to in-network providers",
+            "id": "oon-steering", "title": "Review out-of-network use and in-network alternatives",
             "finding": f"Out-of-network claims are {oon[0] / tot_allowed:.1%} of paid-claim allowed dollars (${oon[0]:,.0f}), "
                        "at a higher unit price, and are the largest single denial cause by count.",
             "annual_impact_usd": round(save, 0),
             "assumption": f"{a.oon_steer_share:.0%} of that spend is steerable and in-network allowed amounts are {a.oon_discount:.0%} lower",
-            "action": "Surface in-network alternatives at referral time for PPO and HDHP members.",
+            "caveat": "Scenario only. Emergency and no-in-network-option care must stay out of scope, and network adequacy needs checking first.",
+            "action": "Pilot showing in-network alternatives at referral time for non-urgent care; members and clinicians keep the final choice.",
             "owner": "Network management", "effort": "Medium", "evidence": "Cost tab; denials by network status"})
 
     ed = con.execute("SELECT COUNT(*), SUM(allowed_amount) FROM fact_claim WHERE procedure_code = '99283' AND is_denied = 0").fetchone()
     if ed[0]:
         save = ed[1] * ann * a.ed_lowacuity_redirect * a.ed_savings_per_visit_pct
         recs.append({
-            "id": "ed-redirect", "title": "Redirect low-acuity emergency visits to primary or urgent care",
-            "finding": f"{ed[0]:,} moderate-severity ED visits cost ${ed[1]:,.0f} allowed in the window.",
+            "id": "ed-redirect", "title": "Plan access support for non-emergency ED use",
+            "finding": f"{ed[0]:,} moderate-severity ED visits cost ${ed[1]:,.0f} allowed in the window. Moderate severity is not the same as low acuity: many of these visits are appropriate emergency care.",
             "annual_impact_usd": round(save, 0),
-            "assumption": f"{a.ed_lowacuity_redirect:.0%} redirectable, saving {a.ed_savings_per_visit_pct:.0%} of the ED allowed amount",
-            "action": "Nurse line and same-day appointment access for members with two or more ED visits.",
+            "assumption": f"Only {a.ed_lowacuity_redirect:.0%} of these visits assumed clinically suitable for another setting, saving {a.ed_savings_per_visit_pct:.0%} of the ED allowed amount",
+            "caveat": "Scenario only. Triage is a clinical decision; this never limits emergency access. Needs clinical review of real visit data before use.",
+            "action": "Make nurse-line and same-day appointment information available to members who ask or have repeat visits; measure outcomes with clinical oversight.",
             "owner": "Care management", "effort": "Medium", "evidence": "Cost tab: ED visits per 1,000"})
 
     prov = con.execute("""SELECT provider_id, specialty, claims, billed_to_allowed, high_severity_share, billed_ratio_z, allowed
@@ -102,34 +109,37 @@ def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, hi
         med = dict(med)
         excess = sum(max(0.0, (r[3] - med[r[1]]) / r[3]) * r[6] for r in prov)   # billed above peer ratio, share of allowed
         recs.append({
-            "id": "provider-review", "title": "Review billing patterns at statistical outlier providers",
+            "id": "provider-review", "title": "Review billing patterns at statistical-outlier providers",
             "finding": f"{len(prov)} providers bill at least 2 standard deviations above their specialty peers "
                        f"(highest: {prov[0][0]}, {prov[0][3]:.2f}x billed-to-allowed vs peer median {med[prov[0][1]]:.2f}x).",
             "annual_impact_usd": round(excess * ann * 0.5, 0),
             "assumption": "50% of the allowed amount above the peer billing ratio is recoverable through coding review (illustrative)",
+            "caveat": "Scenario only. An outlier is a screen, not a finding of fault; case mix can explain differences.",
             "action": "Prepayment coding review for flagged providers; outlier is a screen, not a finding of fault.",
             "owner": "Payment integrity", "effort": "Medium", "evidence": "Providers tab: billed-to-allowed outliers"})
 
     spend_share = high_cost["metrics"]["spend_share_top_decile"]
     top_spend = con.execute("SELECT SUM(paid_amount) FROM fact_claim").fetchone()[0]
     recs.append({
-        "id": "care-management", "title": "Target care management at predicted high-cost members",
+        "id": "care-management", "title": "Plan voluntary care-management outreach for predicted high-cost members",
         "finding": f"The model's top decile of members holds {spend_share:.0%} of next-window spend "
                    f"(lift {high_cost['metrics']['lift_top_decile']:.1f}x at the top decile; prior-spend ranking gets "
                    f"{high_cost['metrics']['spend_share_top_decile_baseline']:.0%}).",
         "annual_impact_usd": round(top_spend * ann * spend_share * a.outreach_avoidable_pct, 0),
         "assumption": f"{a.outreach_avoidable_pct:.0%} of targeted members' spend avoidable via outreach; applied to the top decile's share of total paid spend",
-        "action": "Enroll the highest-risk members in nurse-led case management and medication adherence outreach.",
+        "caveat": "Scenario only. The model is only marginally better than ranking by prior spend; outreach is voluntary and not a basis to deny or limit care.",
+        "action": "Offer nurse-led case management and medication-adherence outreach to members the model and clinicians jointly prioritize.",
         "owner": "Care management", "effort": "High", "evidence": "Members tab: capture curve and outreach list"})
 
     m = denial_model["metrics"]["model"]
     recs.append({
-        "id": "denial-worklist", "title": "Work the highest denial-risk claims before they are submitted",
+        "id": "denial-worklist", "title": "Route the highest denial-risk claims to a pre-submission review",
         "finding": f"The denial model's top 10% of claims by risk contains {m['denied_dollars_captured_top10pct']:.0%} of denied billed dollars "
                    f"(AUC {m['auc']:.2f} on the most recent months; a three-rule baseline reaches {denial_model['metrics']['rule_baseline']['auc']:.2f}).",
         "annual_impact_usd": 0.0,
         "assumption": "Impact is already counted in the prior-authorization and timely-filing items; this is the delivery mechanism, not extra savings",
-        "action": "Score claims at submission and route the top decile to a coder for pre-check.",
+        "caveat": "Scenario only; a risk score prompts human review and never denies or delays care.",
+        "action": "Score claims at submission and route the top decile to a coder for review.",
         "owner": "Revenue cycle", "effort": "Medium", "evidence": "Models tab: calibration and importance"})
 
     recs.sort(key=lambda r: -r["annual_impact_usd"])

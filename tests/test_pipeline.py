@@ -95,3 +95,19 @@ def test_plan_filter_data_is_consistent(built):
 
 def test_dashboard_supports_plan_deep_link(built):
     assert "URLSearchParams(location.search).get('plan')" in dashboard.render(built[0])
+
+
+def test_recommendations_are_scenarios_with_safety_caveats(built):
+    recs = built[0]["recommendations"]
+    text = " ".join(f"{r['title']} {r['action']}" for r in recs).lower()
+    assert "block submission" not in text and "low-acuity emergency" not in text
+    assert all(r.get("caveat") for r in recs)
+    html = dashboard.render(built[0])
+    assert "not collectible savings" in html and "hypothetical scenario value" in html
+
+
+def test_denied_dollars_are_converted_before_sizing(built):
+    _, con = built
+    r = {x["id"]: x for x in built[0]["recommendations"]}
+    denied_pa = con.execute("SELECT SUM(billed_amount) FROM fact_claim WHERE denial_reason='Missing prior authorization'").fetchone()[0]
+    assert r["pa-precheck"]["annual_impact_usd"] < denied_pa * 0.6   # below the raw billed-dollar figure

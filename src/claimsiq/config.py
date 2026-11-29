@@ -37,7 +37,7 @@ class Assumptions:
     timely_filing_prevent_rate: float = 0.50    # share of late-filing denials preventable with submission alerts
     oon_steer_share: float = 0.25               # share of out-of-network spend steerable in network
     oon_discount: float = 0.30                  # in-network allowed is this much lower than out-of-network
-    ed_lowacuity_redirect: float = 0.25         # share of low-acuity ED visits redirectable to primary/urgent care
+    ed_lowacuity_redirect: float = 0.10         # share of low-acuity ED visits redirectable to primary/urgent care
     ed_savings_per_visit_pct: float = 0.70      # saving as a share of the ED allowed amount when redirected
     outreach_avoidable_pct: float = 0.08        # share of targeted high-cost members' spend avoidable via care management
     annualize_months: int = 12
