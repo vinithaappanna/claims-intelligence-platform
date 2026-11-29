@@ -54,11 +54,11 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card"><h3>Where the money goes</h3><p class="n">Paid dollars by service category for the selected plan.</p><div id="c_cat" class="chart"></div></div></div></section>
 <section id="cost"><div class="grid">
   <div class="card"><h3>Paid by category over time</h3><p class="n">Monthly paid dollars, stacked by service category.</p><div id="c_stack" class="chart tall"></div></div>
-  <div class="card"><h3>Utilization per 1,000 members (annualized)</h3><p class="n">Emergency visits and inpatient admissions. Rising ED use without rising admits points at avoidable visits.</p><div id="c_util" class="chart tall"></div></div>
+  <div class="card"><h3>Utilization per 1,000 members (annualized)</h3><p class="n">Emergency visits and inpatient admissions per 1,000 members, as a descriptive trend. It does not show whether any visit was avoidable.</p><div id="c_util" class="chart tall"></div></div>
   <div class="card"><h3>Plan comparison</h3><p class="n">Latest-12-month PMPM by plan and the share of billed dollars that end up paid.</p><div id="c_plans" class="chart"></div></div>
   <div class="card"><h3>PMPM forecast</h3><p class="n" id="fcnote"></p><div id="c_fc" class="chart"></div></div></div></section>
 <section id="denials"><div class="grid">
-  <div class="card"><h3>Denied billed dollars by reason</h3><p class="n">What is actually driving denials, by dollars rather than counts.</p><div id="c_reason" class="chart"></div></div>
+  <div class="card"><h3>Denied billed dollars by reason</h3><p class="n">Denied billed dollars by stated reason. Billed amounts are charges, not collectible dollars.</p><div id="c_reason" class="chart"></div></div>
   <div class="card"><h3>Denial rate by month</h3><p class="n">Share of clean claims denied.</p><div id="c_drate" class="chart"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Highest denial-risk claims in the test window</h3><p class="n">Scored by the denial model on months it never saw in training. "Outcome" is what actually happened.</p><div id="t_work"></div></div></div></section>
 <section id="providers"><div class="grid">
@@ -69,7 +69,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card"><h3>Outreach list (top predicted risk)</h3><p class="n">Held-out members, ranked by predicted probability of landing in the top 5% of spend in the next six months.</p><div id="t_out"></div></div></div></section>
 <section id="models"><div class="grid">
   <div class="card"><h3>Denial model calibration</h3><p class="n" id="calnote"></p><div id="c_cal" class="chart"></div></div>
-  <div class="card"><h3>What drives denial risk</h3><p class="n">Drop in AUC when each feature is shuffled on held-out claims.</p><div id="c_imp" class="chart"></div></div>
+  <div class="card"><h3>Which features the denial model relies on</h3><p class="n">Drop in AUC when each feature is shuffled on held-out claims. Describes the model, not the cause of denials.</p><div id="c_imp" class="chart"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Model vs simple rules</h3><div id="t_model"></div></div></div></section>
 <section id="quality"><div class="kpis" id="dqkpis"></div><div class="grid">
   <div class="card"><h3>Rows rejected by rule</h3><p class="n">Defects injected into the raw extract on purpose; the pipeline must find every one.</p><div id="c_dq" class="chart"></div></div>
