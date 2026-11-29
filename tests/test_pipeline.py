@@ -80,3 +80,18 @@ def test_dashboard_embeds_results_and_tabs(built):
         assert f"tab-{tab}" in html or f"'{tab}'" in html
     assert "Synthetic data, no PHI" in html
     assert "NaN" not in html
+
+
+def test_plan_filter_data_is_consistent(built):
+    """The dashboard plan selector recomputes from these rows: plan slices must add up to the total."""
+    r = built[0]
+    by_plan = {}
+    for row in r["monthly"]:
+        by_plan[row["plan"]] = by_plan.get(row["plan"], 0) + row["paid"]
+    assert len(by_plan) >= 3
+    assert abs(sum(by_plan.values()) - r["kpis"]["paid"]) < 1.0
+    assert len({round(v) for v in by_plan.values()}) == len(by_plan)   # slices differ, so filtering changes the view
+
+
+def test_dashboard_supports_plan_deep_link(built):
+    assert "URLSearchParams(location.search).get('plan')" in dashboard.render(built[0])

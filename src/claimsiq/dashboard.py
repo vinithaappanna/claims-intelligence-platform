@@ -108,6 +108,7 @@ const L = (extra={}) => Object.assign({margin:{l:56,r:16,t:8,b:72},paper_bgcolor
 const CFG = {displayModeBar:false,responsive:true};
 const sel = document.getElementById('plan');
 PLANS.forEach(p=>{const o=document.createElement('option');o.textContent=p;sel.appendChild(o)});
+{const q=new URLSearchParams(location.search).get('plan'); if(q && PLANS.includes(q)) sel.value=q;}   // deep link: ?plan=HMO
 const inPlan = r => sel.value==='All plans' || r.plan===sel.value;
 const sum = (a,k) => a.reduce((s,r)=>s+r[k],0);
 const months = [...new Set(D.monthly.map(r=>r.month))].sort();

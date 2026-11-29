@@ -65,6 +65,28 @@ Every figure comes with the assumption that produced it (for example "60% of mis
 | ![Denials](docs/screenshots/denials.png) | ![Members](docs/screenshots/members.png) |
 | ![Models](docs/screenshots/models.png) | ![Quality](docs/screenshots/quality.png) |
 
+## The plan filter changes the data
+
+The Plan selector recomputes every KPI and chart in the browser, and `?plan=HMO` deep-links to a plan. Same dashboard, same build:
+
+| All plans | HMO only (`?plan=HMO`) |
+|---|---|
+| Paid $21.72M, PMPM $179, denial rate 7.4%, 133,422 claims | Paid $5.30M, PMPM $212, denial rate 6.7%, 28,360 claims |
+
+![HMO view](docs/screenshots/overview-HMO.png)
+
+A test checks that the per-plan slices add up to the total.
+
+## Working demo vs production
+
+This is a working, tested, reproducible demo. What it is not:
+
+- **Not deployed.** The dashboard is a static HTML file built by the pipeline (CI uploads it as an artifact). There is no scheduler, no auth, no hosted warehouse, no monitoring.
+- **Batch only.** No streaming or incremental loads; each run regenerates and rebuilds everything in DuckDB.
+- **Synthetic inputs.** The ingest reads CSV in one fixed schema. It has not been tried against real X12 837 or FHIR feeds.
+- **Models are not served.** They are trained and evaluated inside the pipeline; there is no registry, drift monitoring or retraining policy.
+- **Browser-side filtering.** The dashboard embeds the results as JSON, which is fine for a demo and would not scale to real claim volumes.
+
 ## Design choices worth knowing
 
 - **No target leakage.** Provider denial history is an out-of-fold encoding; the model is trained on earlier months and tested on later ones.
