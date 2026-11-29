@@ -1,0 +1,97 @@
+# ClaimsIQ: end-to-end healthcare claims analytics
+
+![CI](https://github.com/vinithaappanna/claims-intelligence-platform/actions/workflows/ci.yml/badge.svg)
+
+A health plan loses money in three quiet places: claims denied for avoidable reasons, spend that lands out of network, and a small group of members who drive a large share of cost. ClaimsIQ is a complete, reproducible analytics product for those problems. It generates realistic **synthetic** claims (no PHI), ingests and validates them, builds a star schema in DuckDB, trains leakage-free models, and turns the results into a ranked list of recommendations with dollar impact and stated assumptions, all in an interactive dashboard.
+
+![Overview](docs/screenshots/overview.png)
+
+## The business problem
+
+A mid-size plan (6,000 members, 320 providers, 22 months of claims) wants to know: what is driving cost, which denials can be prevented, who needs outreach, and what should the operations team do first? The answer has to be trustworthy, so the pipeline proves its own data quality before anyone sees a number.
+
+## What it does
+
+| Stage | What happens | Code |
+|---|---|---|
+| Generate | Members with chronic conditions and persistent "frailty", providers (some upcode, some file late), claims with denial causes, duplicate resubmissions, and 6 types of injected raw defects | `src/claimsiq/generate.py` |
+| Ingest + ETL | Raw CSV to DuckDB; SQL staging, rejects table, `fact_claim`, dimensions, marts | `sql/`, `ingest.py` |
+| Data quality | Reject counts per rule (must equal the injected defects) plus 9 gates on the clean table | `quality.py` |
+| Models | Denial classifier, high-cost member model, PMPM forecast, each with an honest baseline | `models.py` |
+| Insights | 7 ranked recommendations with annual impact and assumptions | `insights.py` |
+| Dashboard | Single-file HTML, 8 tabs, plan filter | `dashboard.py` |
+
+```mermaid
+flowchart LR
+  G[Synthetic generator] --> R[(raw CSV)]
+  R --> S[Stage + reject rules<br/>DuckDB SQL]
+  S --> F[fact_claim + dims]
+  F --> M[Marts]
+  F --> Q[Quality gates]
+  F --> ML[Models<br/>denial, high-cost, forecast]
+  M --> I[Insights engine]
+  ML --> I
+  Q --> D[Dashboard]
+  I --> D
+```
+
+## Results (seed 20261129)
+
+| Measure | Result |
+|---|---|
+| Raw rows / clean rows / rejected | 134,226 / 133,422 / 804 (every injected defect caught, none missed or over-rejected) |
+| Quality gates | 9 of 9 pass |
+| Denial model, ROC AUC (time split, tested on later months) | 0.768 vs 0.681 for a three-rule baseline |
+| Denial model, precision in riskiest 5% of claims | 52.9% (base rate 7.3%) |
+| High-cost member model, top-decile lift | 3.3x vs 3.2x for ranking by prior spend |
+| PMPM forecast, 3-month backtest MAPE | 10.3% |
+
+The high-cost model is only marginally better than "rank by last year's spend" in this data. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines.
+
+### Recommendations (annual impact, planning scenarios)
+
+1. Pre-submission prior-authorization check, about $1.2M
+2. Steer routine out-of-network care in network, about $308K
+3. Care management for predicted high-cost members, about $236K
+4. Filing-deadline alerts, about $195K
+5. Redirect low-acuity ED visits, about $78K
+6. Review outlier billing providers, about $70K
+7. Work the highest denial-risk claims pre-submission (not dollar-sized; needs a pilot)
+
+Every figure comes with the assumption that produced it (for example "60% of missing-PA denials are preventable"). Change them in `config.py`.
+
+| | |
+|---|---|
+| ![Denials](docs/screenshots/denials.png) | ![Members](docs/screenshots/members.png) |
+| ![Models](docs/screenshots/models.png) | ![Quality](docs/screenshots/quality.png) |
+
+## Design choices worth knowing
+
+- **No target leakage.** Provider denial history is an out-of-fold encoding; the model is trained on earlier months and tested on later ones.
+- **Defects are measured, not hoped for.** The generator records what it corrupted, and a test asserts the ETL rejects exactly that.
+- **Deterministic.** Same seed gives identical results and dashboard data (tested).
+- **Honest baselines** next to every model.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=src python -m claimsiq.pipeline      # about 10 seconds, writes docs/index.html and reports/results.json
+PYTHONPATH=src python -m pytest -q
+```
+
+Open `docs/index.html` in a browser (Plotly loads from a CDN). Options: `--members`, `--seed`, `--out`.
+
+## Tech stack
+
+Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient boosting), Plotly.js, pytest, GitHub Actions.
+
+## Limitations
+
+- All data is synthetic. Model metrics describe the generator, not real-world performance, and the dollar estimates are scenarios, not forecasts.
+- The PMPM series is noisy from big-ticket claims; the forecast is a simple trend plus seasonality with a wide band.
+- Provider outlier flags are screens for review, not findings of fault.
+
+## Roadmap
+
+Naive forecast baseline, risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, feature explanations, data contracts, drift monitoring. See `docs/` for the data dictionary and model card.
