@@ -214,7 +214,7 @@ function renderQuality(){
 }
 
 function renderRecs(){
-  document.getElementById('reclist').innerHTML='<div class="card" style="margin-bottom:12px"><b>How to read this tab.</b> These are planning scenarios for human review on synthetic data, not forecasts or directives. Dollar values are hypothetical and rest on the stated assumptions. Denied billed amounts are charges, not collectible savings, so they are converted to allowed-amount terms first. Nothing here restricts clinical care.</div>'+D.recommendations.map(r=>`<div class="rec"><div class="rk">${r.rank}</div>
+  document.getElementById('reclist').innerHTML='<div class="card" style="margin-bottom:12px;font-size:13px;color:#445566"><b>How to read this tab.</b> These are planning scenarios for human review on synthetic data, not forecasts or directives. Dollar values are hypothetical and rest on the stated assumptions. Denied billed amounts are charges, not collectible savings, so they are converted to allowed-amount terms first. Nothing here restricts clinical care.</div>'+D.recommendations.map(r=>`<div class="rec"><div class="rk">${r.rank}</div>
    <div><h4>${r.title}</h4><div class="f">${r.finding}</div><div class="m"><span class="tag">${r.owner}</span><span class="tag">Effort: ${r.effort}</span><b>Action:</b> ${r.action}<br><b>Assumption:</b> ${r.assumption}<br>${r.caveat?`<b>Caveat:</b> ${r.caveat}<br>`:''}<b>Evidence:</b> ${r.evidence}</div></div>
    <div class="imp"><b>${r.annual_impact_usd?moneyK(r.annual_impact_usd):'n/a'}</b><span>${r.annual_impact_usd?'hypothetical scenario value per year, only if the assumption holds':'enabler, no separate value'}</span></div></div>`).join('');
 }
