@@ -4,6 +4,8 @@
 
 A health plan loses money in three quiet places: claims denied for avoidable reasons, spend that lands out of network, and a small group of members who drive a large share of cost. ClaimsIQ is a complete, reproducible analytics product for those problems. It generates realistic **synthetic** claims (no PHI), ingests and validates them, builds a star schema in DuckDB, trains leakage-free models, and turns the results into a ranked list of recommendations with dollar impact and stated assumptions, all in an interactive dashboard.
 
+**Live dashboard: https://vinithaappanna.github.io/claims-intelligence-platform/** (try `?plan=HMO`)
+
 ![Overview](docs/screenshots/overview.png)
 
 ## The business problem
