@@ -88,7 +88,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 <section id="models"><div class="grid">
   <div class="card"><h3>Denial model calibration</h3><p class="n" id="calnote"></p><div id="c_cal" class="chart"></div></div>
   <div class="card"><h3>Which features the denial model relies on</h3><p class="n">Drop in AUC when each feature is shuffled on held-out claims. Describes the model, not the cause of denials.</p><div id="c_imp" class="chart"></div></div>
-  <div class="card" style="grid-column:1/-1"><h3>Model vs simple rules</h3><div id="t_model"></div></div></div></section>
+  <div class="card" style="grid-column:1/-1"><h3>Model vs simple rules</h3><div id="t_model"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>How certain are the headline numbers?</h3><p class="n" id="ci_note"></p><div id="t_ci"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Denial model errors by plan and age band (diagnostic)</h3><p class="n" id="sub_note"></p><div id="t_sub"></div></div></div></section>
 <section id="quality"><div class="kpis" id="dqkpis"></div><div class="grid">
   <div class="card"><h3>Rows rejected by rule</h3><p class="n">Defects injected into the raw extract on purpose; the pipeline must find every one.</p><div id="c_dq" class="chart"></div></div>
   <div class="card"><h3>Quality gates on the clean fact table</h3><div id="gates"></div></div></div></section>
@@ -165,7 +167,7 @@ function renderCost(){
   Plotly.react('c_fc',[{x:h.map(r=>r.month),y:h.map(r=>r.pmpm),name:'Actual (all plans)',mode:'lines+markers',line:{color:C.blue,width:3}},
     {x:f.map(r=>r.month).concat(f.map(r=>r.month).reverse()),y:f.map(r=>r.high).concat(f.map(r=>r.low).reverse()),fill:'toself',mode:'lines',fillcolor:'rgba(15,157,138,.18)',line:{width:0},name:'80% band',hoverinfo:'skip'},
     {x:[h[h.length-1].month].concat(f.map(r=>r.month)),y:[h[h.length-1].pmpm].concat(f.map(r=>r.pmpm)),name:'Forecast',mode:'lines+markers',line:{color:C.teal,width:3,dash:'dash'}}],L({yaxis:{gridcolor:'#eef1f6',title:'PMPM ($)'}}),CFG);
-  document.getElementById('fcnote').textContent=`${F.method}. Backtest on the last ${F.backtest_months} months: MAPE ${pct(F.backtest_mape)}. Trend about $${F.trend_per_month}/month. Forecast ignores the plan selector.`;
+  document.getElementById('fcnote').textContent=`${F.method}. Backtest on the last ${F.backtest_months} months: MAPE ${pct(F.backtest_mape)} versus ${F.backtest_mape_seasonal_naive==null?'n/a':pct(F.backtest_mape_seasonal_naive)} for a seasonal-naive baseline (same month last year); on that short holdout the baseline is closer. ${F.rolling_origin_1m?`One month ahead across ${F.rolling_origin_1m.origins} rolling origins: model ${pct(F.rolling_origin_1m.mape_model)}, seasonal-naive ${pct(F.rolling_origin_1m.mape_seasonal_naive)}. The winner depends on the window, and 22 months of history is short.`:''} Trend about $${F.trend_per_month}/month. Forecast ignores the plan selector.`;
 }
 
 function renderDenials(){
@@ -220,6 +222,14 @@ function renderModels(){
   <tr><td>Brier score (lower is better)</td><td>${a.brier.toFixed(4)}</td><td>n/a</td></tr>
   <tr><td>Rule baseline: flags ${pct(b.flag_rate,0)} of claims, precision</td><td>n/a</td><td>${pct(b.precision)}</td></tr></table>
   <p class="n" style="margin-top:10px">Baseline: flag a claim if prior authorization is missing, the provider is out of network, or submission took over 90 days.</p>`;
+  const V=D.validation,hc=V.high_cost,f2=x=>x==null?'n/a':x.toFixed(3),ci=a=>a&&a[0]!=null?`[${a[0].toFixed(3)}, ${a[1].toFixed(3)}]`:'n/a';
+  const row=(n,o)=>`<tr><td>${n}</td><td>${o.model.toFixed(3)} ${ci(o.model_ci)}</td><td>${o.baseline.toFixed(3)} ${ci(o.baseline_ci)}</td><td>${(o.diff>=0?'+':'')+o.diff.toFixed(3)} ${ci(o.diff_ci)}</td><td>${pct(o.share_resamples_model_better,0)}</td></tr>`;
+  document.getElementById('ci_note').textContent=`${V.interval}, ${V.n_boot} resamples of the held-out set, evaluated on the same rows for model and baseline. If the difference interval includes zero, this test set cannot separate them.`;
+  document.getElementById('t_ci').innerHTML=`<table><tr><th>High-cost member model</th><th>Model</th><th>Prior-spend ranking</th><th>Difference</th><th>Resamples where model wins</th></tr>${row('ROC AUC',hc.auc)}${row('Top-decile lift (x)',hc.top_decile_lift)}</table>
+  <p class="n" style="margin-top:10px">Denial model ROC AUC ${V.denial_auc.model.toFixed(3)} ${ci(V.denial_auc.model_ci)}. The denial model is clearly better than chance; the high-cost model is not distinguishable from ranking by prior spend on this sample.</p>`;
+  document.getElementById('sub_note').textContent=V.notes[1]+' '+V.notes[0];
+  const sg=(t,rows)=>`<tr><th colspan="6" style="background:#f4f6fb">${t}</th></tr>`+rows.map(r=>`<tr><td>${r.group}</td><td>${r.claims.toLocaleString()}</td><td>${pct(r.actual_rate)}</td><td>${pct(r.mean_predicted)}</td><td>${(r.calibration_gap_pp>=0?'+':'')+r.calibration_gap_pp.toFixed(2)} pp</td><td>${r.auc==null?'n/a (low volume)':r.auc.toFixed(3)}</td></tr>`).join('');
+  document.getElementById('t_sub').innerHTML=`<table><tr><th>Group</th><th>Held-out claims</th><th>Actual denial rate</th><th>Mean predicted</th><th>Calibration gap</th><th>AUC</th></tr>${sg('Plan',V.subgroups.plan)}${sg('Age band',V.subgroups.age_band)}</table>`;
 }
 
 function renderQuality(){

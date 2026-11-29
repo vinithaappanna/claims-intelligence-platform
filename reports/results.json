@@ -227,6 +227,12 @@
   ],
   "backtest_mape": 0.1027,
   "backtest_months": 3,
+  "rolling_origin_1m": {
+   "origins": 10,
+   "mape_model": 0.0758,
+   "mape_seasonal_naive": 0.1351
+  },
+  "backtest_mape_seasonal_naive": 0.0878,
   "trend_per_month": 2.013,
   "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 residual SD"
  },
@@ -343,6 +349,149 @@
     "feature": "Plan",
     "auc_drop": 0.0007
    }
+  ]
+ },
+ "validation": {
+  "n_boot": 200,
+  "interval": "95% percentile bootstrap",
+  "denial_auc": {
+   "model": 0.768,
+   "model_ci": [
+    0.7536,
+    0.7832
+   ],
+   "n_boot_used": 200
+  },
+  "high_cost": {
+   "auc": {
+    "model": 0.7205,
+    "model_ci": [
+     0.6522,
+     0.777
+    ],
+    "baseline": 0.7115,
+    "baseline_ci": [
+     0.6483,
+     0.7693
+    ],
+    "diff": 0.009,
+    "diff_ci": [
+     -0.0269,
+     0.0473
+    ],
+    "share_resamples_model_better": 0.705,
+    "n_boot_used": 200
+   },
+   "top_decile_lift": {
+    "model": 3.3441,
+    "model_ci": [
+     2.2984,
+     4.2325
+    ],
+    "baseline": 3.2155,
+    "baseline_ci": [
+     2.3123,
+     4.4265
+    ],
+    "diff": 0.1286,
+    "diff_ci": [
+     -0.8906,
+     0.9411
+    ],
+    "share_resamples_model_better": 0.435,
+    "n_boot_used": 200
+   }
+  },
+  "subgroups": {
+   "plan": [
+    {
+     "group": "EPO",
+     "claims": 3414,
+     "actual_rate": 0.0694,
+     "mean_predicted": 0.0734,
+     "calibration_gap_pp": 0.4,
+     "auc": 0.8067,
+     "low_volume": false
+    },
+    {
+     "group": "HDHP",
+     "claims": 5896,
+     "actual_rate": 0.0741,
+     "mean_predicted": 0.0769,
+     "calibration_gap_pp": 0.28,
+     "auc": 0.7585,
+     "low_volume": false
+    },
+    {
+     "group": "HMO",
+     "claims": 4785,
+     "actual_rate": 0.066,
+     "mean_predicted": 0.0693,
+     "calibration_gap_pp": 0.33,
+     "auc": 0.7544,
+     "low_volume": false
+    },
+    {
+     "group": "PPO",
+     "claims": 8510,
+     "actual_rate": 0.0777,
+     "mean_predicted": 0.0779,
+     "calibration_gap_pp": 0.02,
+     "auc": 0.7644,
+     "low_volume": false
+    }
+   ],
+   "age_band": [
+    {
+     "group": "0-17",
+     "claims": 716,
+     "actual_rate": 0.0978,
+     "mean_predicted": 0.0794,
+     "calibration_gap_pp": -1.84,
+     "auc": 0.78,
+     "low_volume": false
+    },
+    {
+     "group": "18-34",
+     "claims": 5165,
+     "actual_rate": 0.0743,
+     "mean_predicted": 0.0773,
+     "calibration_gap_pp": 0.29,
+     "auc": 0.7971,
+     "low_volume": false
+    },
+    {
+     "group": "35-49",
+     "claims": 6247,
+     "actual_rate": 0.0709,
+     "mean_predicted": 0.076,
+     "calibration_gap_pp": 0.51,
+     "auc": 0.771,
+     "low_volume": false
+    },
+    {
+     "group": "50-64",
+     "claims": 5018,
+     "actual_rate": 0.0682,
+     "mean_predicted": 0.0736,
+     "calibration_gap_pp": 0.55,
+     "auc": 0.7355,
+     "low_volume": false
+    },
+    {
+     "group": "65+",
+     "claims": 5459,
+     "actual_rate": 0.0755,
+     "mean_predicted": 0.0729,
+     "calibration_gap_pp": -0.26,
+     "auc": 0.7642,
+     "low_volume": false
+    }
+   ]
+  },
+  "notes": [
+   "Intervals reflect resampling of this synthetic held-out set only; they do not cover generator or real-world shift.",
+   "Subgroup rows are a diagnostic of error and calibration by group. They are not a test of fairness, and small gaps do not show the model is fair."
   ]
  },
  "denial_worklist": [

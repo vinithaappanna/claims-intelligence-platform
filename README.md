@@ -20,6 +20,7 @@ A mid-size plan (6,000 members, 320 providers, 22 months of claims) wants to kno
 | Ingest + ETL | Raw CSV to DuckDB; SQL staging, rejects table, `fact_claim`, dimensions, marts | `sql/`, `ingest.py` |
 | Data quality | Reject counts per rule (must equal the injected defects) plus 9 gates on the clean table | `quality.py` |
 | Models | Denial classifier, high-cost member model, PMPM forecast, each with an honest baseline | `models.py` |
+| Validation | Paired bootstrap intervals, seasonal-naive and rolling-origin forecast checks, subgroup error diagnostic | `validation.py` |
 | Insights | 7 ranked recommendations with annual impact and assumptions | `insights.py` |
 | Dashboard | Single-file HTML, 8 tabs, plan filter | `dashboard.py` |
 
@@ -46,9 +47,11 @@ flowchart LR
 | Denial model, ROC AUC (time split, tested on later months) | 0.768 vs 0.681 for a three-rule baseline |
 | Denial model, precision in riskiest 5% of claims | 52.9% (base rate 7.3%) |
 | High-cost member model, top-decile lift | 3.3x vs 3.2x for ranking by prior spend |
-| PMPM forecast, 3-month backtest MAPE | 10.3% |
+| PMPM forecast, 3-month backtest MAPE | 10.3% (a seasonal-naive baseline scores 8.8% on the same months; over 10 rolling one-month-ahead origins the model scores 7.6% vs 13.5%) |
+| 95% bootstrap interval, denial AUC | 0.754 to 0.783 |
+| 95% bootstrap interval, high-cost lift minus prior-spend lift | -0.89 to +0.94 (includes zero) |
 
-The high-cost model is only marginally better than "rank by last year's spend" in this data. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines.
+The high-cost model is only marginally better than "rank by last year's spend" in this data, and the bootstrap interval on the difference includes zero, so this test set cannot separate them. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines. The forecast comparison depends on the evaluation window, and 22 months of history is short, so no winner is claimed. The Models tab also shows denial-model error and calibration by plan and age band. That table is a diagnostic only: small gaps do not show the model is fair.
 
 ### Recommendations (planning scenarios, hypothetical annual values)
 
@@ -114,4 +117,4 @@ Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient b
 
 ## Roadmap
 
-Naive forecast baseline, risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, feature explanations, data contracts, drift monitoring. See `docs/` for the data dictionary and model card.
+Risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, feature explanations, data contracts, drift monitoring. See `docs/` for the data dictionary and model card.

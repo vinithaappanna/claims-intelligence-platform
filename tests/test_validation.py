@@ -1,0 +1,81 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from claimsiq import validation as v
+
+
+def test_top_decile_lift_perfect_and_random_scores():
+    y = np.array([1] * 10 + [0] * 90)
+    assert v.top_decile_lift(y, y.astype(float)) == pytest.approx(10.0)      # all top-10 are positives, base rate 0.1
+    # ties break by row order (stable sort), so a constant score is only meaningful on shuffled rows
+    assert v.top_decile_lift(y[::-1], np.zeros(100)) == pytest.approx(0.0)
+    assert v.top_decile_lift(np.zeros(50), np.arange(50.0)) != v.top_decile_lift(np.zeros(50), np.arange(50.0))  # no positives: nan
+
+
+def test_paired_bootstrap_is_deterministic_and_ordered():
+    rng = np.random.default_rng(0)
+    y = (rng.random(600) < 0.2).astype(int)
+    good = y + rng.normal(0, 0.6, 600)
+    bad = rng.normal(0, 1, 600)
+    a = v.paired_bootstrap(y, good, bad, v.auc, n_boot=80, seed=1)
+    b = v.paired_bootstrap(y, good, bad, v.auc, n_boot=80, seed=1)
+    assert a == b
+    assert a["model_ci"][0] <= a["model"] <= a["model_ci"][1]
+    assert a["diff_ci"][0] > 0 and a["share_resamples_model_better"] > 0.95   # clearly better model separates
+
+
+def test_identical_scores_give_difference_interval_around_zero():
+    rng = np.random.default_rng(3)
+    y = (rng.random(500) < 0.3).astype(int)
+    s = rng.random(500)
+    r = v.paired_bootstrap(y, s, s.copy(), v.auc, n_boot=60)
+    assert r["diff"] == 0 and r["diff_ci"] == [0.0, 0.0]
+
+
+def test_bootstrap_skips_single_class_resamples():
+    y = np.array([0] * 99 + [1])
+    s = np.arange(100, dtype=float)
+    r = v.paired_bootstrap(y, s, -s, v.auc, n_boot=50, seed=2)
+    assert r["n_boot_used"] < 50          # resamples without the lone positive are dropped, not scored
+
+
+def test_subgroup_diagnostic_gap_and_low_volume():
+    df = pd.DataFrame({"g": ["a"] * 400 + ["b"] * 10,
+                       "is_denied": [1] * 40 + [0] * 360 + [1, 0] * 5,
+                       "p_denial": [0.2] * 400 + [0.5] * 10})
+    out = {r["group"]: r for r in v.subgroup_diagnostic(df, "g", min_claims=300)}
+    assert out["a"]["actual_rate"] == 0.1 and out["a"]["calibration_gap_pp"] == 10.0   # predicted 20% vs actual 10%
+    assert out["a"]["auc"] == 0.5             # constant predictions carry no ranking information
+    assert out["b"]["low_volume"] is True and out["b"]["auc"] is None
+
+
+def test_validation_block_in_pipeline_results(built):
+    val = built[0]["validation"]
+    assert val["n_boot"] >= 100 and "not a test of fairness" in " ".join(val["notes"])
+    lo, hi = val["denial_auc"]["model_ci"]
+    assert lo < val["denial_auc"]["model"] < hi
+    assert {r["group"] for r in val["subgroups"]["plan"]} == {"HMO", "PPO", "EPO", "HDHP"}
+    assert [r["group"] for r in val["subgroups"]["age_band"]] == v.AGE_LABELS or len(val["subgroups"]["age_band"]) >= 3
+    hc = val["high_cost"]["top_decile_lift"]
+    assert hc["diff_ci"][0] <= hc["diff"] <= hc["diff_ci"][1]
+
+
+def test_subgroup_claims_sum_to_test_rows(built):
+    r = built[0]
+    for key in ("plan", "age_band"):
+        assert sum(x["claims"] for x in r["validation"]["subgroups"][key]) == r["denial_model"]["test_rows"]
+
+
+def test_forecast_reports_seasonal_naive_and_rolling_origin(built):
+    f = built[0]["forecast"]
+    assert 0 < f["backtest_mape_seasonal_naive"] < 0.5
+    ro = f["rolling_origin_1m"]
+    assert ro["origins"] >= 5 and 0 < ro["mape_model"] < 0.5 and 0 < ro["mape_seasonal_naive"] < 0.5
+
+
+def test_dashboard_discloses_baseline_and_fairness_caveat(built):
+    from claimsiq import dashboard
+    html = dashboard.render(built[0])
+    assert "seasonal-naive" in html and "diagnostic" in html
+    assert "show the model is fair" in html or "not a test of fairness" in html

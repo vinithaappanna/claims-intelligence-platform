@@ -208,7 +208,8 @@ def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 
                "spend_share_top_decile": round(spend_share(p), 4),
                "spend_share_top_decile_baseline": round(spend_share(naive), 4),
                "capture_curve": curve}
-    return {"metrics": metrics, "outreach": outreach, "scored": scored}
+    return {"metrics": metrics, "outreach": outreach, "scored": scored,
+            "eval": {"y": y, "p": p, "naive": naive}}   # arrays for validation, not written to results.json
 
 
 def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int = 3) -> dict:
@@ -225,6 +226,16 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
     beta_bt, *_ = np.linalg.lstsq(design(t[:cut], mo[:cut]), y[:cut], rcond=None)
     pred_bt = design(t[cut:], mo[cut:]) @ beta_bt
     mape = float(np.mean(np.abs((y[cut:] - pred_bt) / y[cut:])))
+    # seasonal-naive baseline: predict each held-out month with the same month a year earlier
+    snaive_mape = (float(np.mean(np.abs((y[cut:] - y[cut - 12:len(y) - 12]) / y[cut:]))) if cut >= 12 else None)
+    # rolling-origin check, one month ahead: refit at every origin with at least a year of history
+    roll_m, roll_s = [], []
+    for c in range(12, len(y)):
+        b_, *_ = np.linalg.lstsq(design(t[:c], mo[:c]), y[:c], rcond=None)
+        roll_m.append(abs(y[c] - float((design(t[c:c + 1], mo[c:c + 1]) @ b_)[0])) / y[c])
+        roll_s.append(abs(y[c] - y[c - 12]) / y[c])
+    rolling = {"origins": len(roll_m), "mape_model": round(float(np.mean(roll_m)), 4),
+               "mape_seasonal_naive": round(float(np.mean(roll_s)), 4)} if roll_m else None
     beta, *_ = np.linalg.lstsq(design(t, mo), y, rcond=None)
     resid = y - design(t, mo) @ beta
     sd = float(resid.std(ddof=4))
@@ -235,5 +246,7 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
             "forecast": [{"month": m.strftime("%Y-%m"), "pmpm": round(float(v), 2), "low": round(float(v - 1.28 * sd), 2),
                           "high": round(float(v + 1.28 * sd), 2)} for m, v in zip(f_months, f_pred)],
             "backtest_mape": round(mape, 4), "backtest_months": holdout,
+            "rolling_origin_1m": rolling,
+            "backtest_mape_seasonal_naive": None if snaive_mape is None else round(snaive_mape, 4),
             "trend_per_month": round(float(beta[1]), 3),
             "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 residual SD"}

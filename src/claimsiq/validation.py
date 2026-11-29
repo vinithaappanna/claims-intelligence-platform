@@ -1,0 +1,100 @@
+"""Model validation: bootstrap uncertainty and subgroup error diagnostics.
+
+Everything here is deterministic (fixed seeds) and describes model behavior on
+held-out synthetic data. Subgroup results are a diagnostic: a small gap does not
+show a model is fair, and a large one does not show it is biased in the real world.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+
+AGE_BINS = [-1, 17, 34, 49, 64, 200]
+AGE_LABELS = ["0-17", "18-34", "35-49", "50-64", "65+"]
+
+
+def top_decile_lift(y: np.ndarray, score: np.ndarray) -> float:
+    n = max(1, len(y) // 10)
+    top = np.argsort(-score, kind="stable")[:n]
+    base = y.mean()
+    return float(y[top].mean() / base) if base > 0 else float("nan")
+
+
+def auc(y: np.ndarray, score: np.ndarray) -> float:
+    return float(roc_auc_score(y, score))
+
+
+def paired_bootstrap(y: np.ndarray, model: np.ndarray, baseline: np.ndarray, stat, n_boot: int = 200,
+                     seed: int = 5, alpha: float = 0.05) -> dict:
+    """Point estimates plus percentile CIs for model, baseline and their difference.
+
+    Rows are resampled together, so the difference CI respects that both scores
+    are evaluated on the same people or claims. Resamples with one class are skipped.
+    """
+    y, model, baseline = map(np.asarray, (y, model, baseline))
+    rng = np.random.default_rng(seed)
+    n = len(y)
+    m_s, b_s, d_s = [], [], []
+    for _ in range(n_boot):
+        idx = rng.integers(0, n, n)
+        yy = y[idx]
+        if yy.min() == yy.max():
+            continue
+        m, b = stat(yy, model[idx]), stat(yy, baseline[idx])
+        if np.isnan(m) or np.isnan(b):
+            continue
+        m_s.append(m), b_s.append(b), d_s.append(m - b)
+    lo, hi = 100 * alpha / 2, 100 * (1 - alpha / 2)
+
+    def ci(v):
+        return [round(float(np.percentile(v, lo)), 4), round(float(np.percentile(v, hi)), 4)] if v else [None, None]
+
+    m0, b0 = float(stat(y, model)), float(stat(y, baseline))
+    return {"model": round(m0, 4), "model_ci": ci(m_s), "baseline": round(b0, 4), "baseline_ci": ci(b_s),
+            "diff": round(m0 - b0, 4), "diff_ci": ci(d_s),
+            "share_resamples_model_better": round(float(np.mean(np.array(d_s) > 0)), 3) if d_s else None,
+            "n_boot_used": len(d_s)}
+
+
+def subgroup_diagnostic(df: pd.DataFrame, group_col: str, y_col: str = "is_denied", p_col: str = "p_denial",
+                        min_claims: int = 300) -> list[dict]:
+    """Per-group base rate, mean predicted risk, calibration gap and AUC.
+
+    `calibration_gap_pp` = mean predicted minus actual rate, in percentage points.
+    Groups under `min_claims` are reported with `low_volume` and no AUC.
+    """
+    out = []
+    for g, d in df.groupby(group_col, observed=True, sort=True):
+        y = d[y_col].to_numpy()
+        p = d[p_col].to_numpy()
+        ok = len(d) >= min_claims and y.min() != y.max()
+        out.append({"group": str(g), "claims": int(len(d)), "actual_rate": round(float(y.mean()), 4),
+                    "mean_predicted": round(float(p.mean()), 4),
+                    "calibration_gap_pp": round(float((p.mean() - y.mean()) * 100), 2),
+                    "auc": round(float(roc_auc_score(y, p)), 4) if ok else None,
+                    "low_volume": len(d) < min_claims})
+    return out
+
+
+def build(denial_df: pd.DataFrame, denial_scored: pd.DataFrame, high_eval: dict, n_boot: int = 200) -> dict:
+    """Assemble the validation block stored in results.json."""
+    d = denial_df[["claim_id", "plan", "age", "is_denied"]].merge(denial_scored, on="claim_id", how="inner")
+    d["age_band"] = pd.cut(d["age"], AGE_BINS, labels=AGE_LABELS)
+    y_d = d["is_denied"].to_numpy()
+    # baseline for the denial model is the three-rule score, not recomputed here; the headline
+    # comparison for denials uses the plain AUC interval of the model alone (baseline = 0.5 constant)
+    denial_ci = paired_bootstrap(y_d, d["p_denial"].to_numpy(), np.full(len(d), 0.5), auc, n_boot)
+    hc = {
+        "auc": paired_bootstrap(high_eval["y"], high_eval["p"], high_eval["naive"], auc, n_boot),
+        "top_decile_lift": paired_bootstrap(high_eval["y"], high_eval["p"], high_eval["naive"], top_decile_lift, n_boot),
+    }
+    return {
+        "n_boot": n_boot, "interval": "95% percentile bootstrap",
+        "denial_auc": {k: denial_ci[k] for k in ("model", "model_ci", "n_boot_used")},
+        "high_cost": hc,
+        "subgroups": {"plan": subgroup_diagnostic(d, "plan"), "age_band": subgroup_diagnostic(d, "age_band")},
+        "notes": ["Intervals reflect resampling of this synthetic held-out set only; they do not cover generator or real-world shift.",
+                  "Subgroup rows are a diagnostic of error and calibration by group. They are not a test of fairness, and "
+                  "small gaps do not show the model is fair."],
+    }

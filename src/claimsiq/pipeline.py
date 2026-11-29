@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import dashboard, generate, ingest, insights, models, quality
+from . import dashboard, generate, ingest, insights, models, quality, validation
 from .config import DB_PATH, DOCS_DIR, GEN, RAW_DIR, REPORTS_DIR, GenConfig
 
 
@@ -40,6 +40,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
     denial = models.train_denial_model(dfeat)
     high = models.train_high_cost_model(con, feature_months=max(6, cfg.n_months - 8), label_months=6)
     fc = models.forecast_pmpm(con)
+    valid = validation.build(dfeat, denial["scored"], high["eval"])
     recs = insights.build_recommendations(con, denial, high)
     kpis = insights.headline_kpis(con)
 
@@ -53,7 +54,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
     prov = ingest.table(con, "mart_provider")
     results = {
         "generated_on": date.today().isoformat(), "synthetic": True, "config": cfg.__dict__, "kpis": kpis,
-        "quality": dq, "forecast": fc, "denial_model": denial["metrics"], "denial_worklist": denial["worklist"],
+        "quality": dq, "forecast": fc, "denial_model": denial["metrics"], "validation": valid, "denial_worklist": denial["worklist"],
         "high_cost_model": high["metrics"], "outreach": high["outreach"], "recommendations": recs,
         "monthly": monthly.round(2).to_dict("records"), "category": cat.round(2).to_dict("records"),
         "denial_reasons": reasons.round(2).to_dict("records"),
