@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import dashboard, generate, ingest, insights, models, quality, validation
+from . import brief, dashboard, generate, ingest, insights, models, quality, validation
 from .config import DB_PATH, DOCS_DIR, GEN, RAW_DIR, REPORTS_DIR, GenConfig
 
 
@@ -76,6 +76,7 @@ def main(argv=None) -> int:
     (REPORTS_DIR / "results.json").write_text(json.dumps(results, indent=1, default=str))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(dashboard.render(results))
+    (args.out.parent / "product_brief.md").write_text(brief.render(results))
     q = results["quality"]
     print(f"claims: {results['kpis']['claims']:,} clean of {q['raw_rows']:,} raw "
           f"({q['rejected_rows']} rejected); data-quality gates passed: {q['all_passed']}")

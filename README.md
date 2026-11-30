@@ -117,4 +117,4 @@ Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient b
 
 ## Roadmap
 
-Risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, feature explanations, data contracts, drift monitoring. See `docs/` for the data dictionary and model card.
+Risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, per-claim reason codes, data contracts, drift monitoring. See `docs/` for the data dictionary, model card and the generated [product brief](docs/product_brief.md) (every number in it is rendered from the pipeline results).
