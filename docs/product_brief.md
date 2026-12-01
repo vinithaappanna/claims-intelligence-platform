@@ -24,7 +24,7 @@ Give the operations team one ranked, evidence-linked list of review scenarios, b
 - Guardrails (must not get worse): any subgroup error gap should be reviewed, never read as proof of fairness; no recommendation blocks care or claims automatically.
 
 ## Scope
-**In this release:** ingestion with six reject rules, a DuckDB star schema, quality gates, a denial model and worklist, a high-cost member model, a PMPM forecast, subgroup diagnostics, and 7 ranked review scenarios.
+**In this release:** ingestion with six reject rules, a DuckDB star schema, quality gates, a denial model and worklist, a high-cost member model, a PMPM forecast, subgroup diagnostics, an input-drift panel, per-claim model-sensitivity reasons, and 7 ranked review scenarios.
 **Not now:** real data connectors, member-level clinical decisions, automated claim blocking or payment changes, causal claims about why denials happen, and any use on real patients.
 
 ## Ranked review scenarios (from the Recommendations tab)
