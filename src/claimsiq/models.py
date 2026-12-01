@@ -17,13 +17,16 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import train_test_split
 
+from . import drift
+
 DENIAL_NUMERIC = ["in_network", "prior_auth_required", "prior_auth_obtained", "submit_lag_days", "log_billed",
                   "age", "condition_count", "dup_candidate", "provider_denial_hist"]
 DENIAL_CATEGORICAL = ["plan", "category", "provider_specialty"]
 FEATURE_LABELS = {"in_network": "In network", "prior_auth_required": "Prior auth required",
                   "prior_auth_obtained": "Prior auth obtained", "submit_lag_days": "Days to submit",
                   "log_billed": "Billed amount (log)", "age": "Member age", "condition_count": "Chronic conditions",
-                  "dup_candidate": "Possible resubmission", "provider_denial_hist": "Provider denial history"}
+                  "dup_candidate": "Possible resubmission", "provider_denial_hist": "Provider denial history", "plan": "Plan", "category": "Service category",
+                  "provider_specialty": "Provider specialty"}
 
 
 def _rule_baseline(df: pd.DataFrame) -> np.ndarray:
@@ -125,9 +128,20 @@ def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) ->
                           "precision": round(float(y[rule == 1].mean()), 4) if rule.sum() else 0.0},
         "calibration": calib, "importance": importance,
     }
-    worklist = (test.sort_values("p_denial", ascending=False).head(15)
+    drift_rows = drift.drift_table(train, test, DENIAL_NUMERIC, DENIAL_CATEGORICAL, FEATURE_LABELS)
+    metrics["drift"] = {"rows": drift_rows, "watch_at": drift.PSI_WATCH, "act_at": drift.PSI_ACT,
+                        "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of "
+                                "thumb, not a standard. Drift in an input is a prompt to look, not proof the model is wrong. This synthetic generator applies no deliberate shift, so near-zero values are expected."}
+    top = test.sort_values("p_denial", ascending=False).head(15)
+    ref = {c: float(train[c].median()) for c in DENIAL_NUMERIC}
+    ref.update({c: train[c].mode().iloc[0] for c in DENIAL_CATEGORICAL})
+    cols_all = DENIAL_NUMERIC + DENIAL_CATEGORICAL
+    predict = lambda fr: model.predict_proba(design(fr, list(xtr.columns)))[:, 1]
+    reasons = drift.reason_codes(predict, top[cols_all].reset_index(drop=True), ref, cols_all, FEATURE_LABELS)
+    worklist = (top
                 [["claim_id", "provider_id", "procedure_code", "category", "plan", "billed_amount", "p_denial", "is_denied"]]
                 .assign(p_denial=lambda d: d["p_denial"].round(3), billed_amount=lambda d: d["billed_amount"].round(0)))
+    worklist = worklist.assign(reasons=pd.Series(reasons, index=worklist.index, dtype=object))
     return {"metrics": metrics, "worklist": worklist.to_dict("records"), "scored": test[["claim_id", "p_denial"]]}
 
 

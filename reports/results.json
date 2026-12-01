@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-11-30",
+ "generated_on": "2026-12-01",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -349,7 +349,86 @@
     "feature": "Plan",
     "auc_drop": 0.0007
    }
-  ]
+  ],
+  "drift": {
+   "rows": [
+    {
+     "feature": "Provider denial history",
+     "kind": "numeric",
+     "psi": 0.0587,
+     "status": "stable"
+    },
+    {
+     "feature": "Billed amount (log)",
+     "kind": "numeric",
+     "psi": 0.0137,
+     "status": "stable"
+    },
+    {
+     "feature": "Member age",
+     "kind": "numeric",
+     "psi": 0.0009,
+     "status": "stable"
+    },
+    {
+     "feature": "Chronic conditions",
+     "kind": "numeric",
+     "psi": 0.0003,
+     "status": "stable"
+    },
+    {
+     "feature": "Service category",
+     "kind": "categorical",
+     "psi": 0.0003,
+     "status": "stable"
+    },
+    {
+     "feature": "Plan",
+     "kind": "categorical",
+     "psi": 0.0002,
+     "status": "stable"
+    },
+    {
+     "feature": "Provider specialty",
+     "kind": "categorical",
+     "psi": 0.0002,
+     "status": "stable"
+    },
+    {
+     "feature": "Days to submit",
+     "kind": "numeric",
+     "psi": 0.0001,
+     "status": "stable"
+    },
+    {
+     "feature": "In network",
+     "kind": "numeric",
+     "psi": 0.0,
+     "status": "stable"
+    },
+    {
+     "feature": "Possible resubmission",
+     "kind": "numeric",
+     "psi": 0.0,
+     "status": "stable"
+    },
+    {
+     "feature": "Prior auth obtained",
+     "kind": "numeric",
+     "psi": 0.0,
+     "status": "stable"
+    },
+    {
+     "feature": "Prior auth required",
+     "kind": "numeric",
+     "psi": 0.0,
+     "status": "stable"
+    }
+   ],
+   "watch_at": 0.1,
+   "act_at": 0.25,
+   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Drift in an input is a prompt to look, not proof the model is wrong. This synthetic generator applies no deliberate shift, so near-zero values are expected."
+  }
  },
  "validation": {
   "n_boot": 200,
@@ -503,7 +582,21 @@
    "plan": "HDHP",
    "billed_amount": 782.0,
    "p_denial": 0.883,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 76.4
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 1.9
+    },
+    {
+     "feature": "Member age",
+     "risk_drop_pp": 0.7
+    }
+   ]
   },
   {
    "claim_id": "C0132589",
@@ -513,7 +606,17 @@
    "plan": "HDHP",
    "billed_amount": 248.0,
    "p_denial": 0.882,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.9
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 9.6
+    }
+   ]
   },
   {
    "claim_id": "C0134018",
@@ -523,7 +626,17 @@
    "plan": "PPO",
    "billed_amount": 258.0,
    "p_denial": 0.882,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 83.9
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 9.6
+    }
+   ]
   },
   {
    "claim_id": "C0133904",
@@ -533,7 +646,21 @@
    "plan": "EPO",
    "billed_amount": 383.0,
    "p_denial": 0.882,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.8
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 1.8
+    },
+    {
+     "feature": "Member age",
+     "risk_drop_pp": 1.6
+    }
+   ]
   },
   {
    "claim_id": "C0132691",
@@ -543,7 +670,17 @@
    "plan": "HDHP",
    "billed_amount": 198.0,
    "p_denial": 0.881,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 83.9
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 9.6
+    }
+   ]
   },
   {
    "claim_id": "C0133261",
@@ -553,7 +690,17 @@
    "plan": "HDHP",
    "billed_amount": 391.0,
    "p_denial": 0.88,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.6
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 6.0
+    }
+   ]
   },
   {
    "claim_id": "C0132754",
@@ -563,7 +710,17 @@
    "plan": "HMO",
    "billed_amount": 851.0,
    "p_denial": 0.88,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 72.4
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 6.0
+    }
+   ]
   },
   {
    "claim_id": "C0133033",
@@ -573,7 +730,17 @@
    "plan": "PPO",
    "billed_amount": 666.0,
    "p_denial": 0.88,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 85.2
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 6.0
+    }
+   ]
   },
   {
    "claim_id": "C0133565",
@@ -583,7 +750,21 @@
    "plan": "PPO",
    "billed_amount": 757.0,
    "p_denial": 0.879,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 75.3
+    },
+    {
+     "feature": "Member age",
+     "risk_drop_pp": 7.5
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 0.6
+    }
+   ]
   },
   {
    "claim_id": "C0133825",
@@ -593,7 +774,17 @@
    "plan": "HMO",
    "billed_amount": 4092.0,
    "p_denial": 0.879,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.0
+    },
+    {
+     "feature": "Member age",
+     "risk_drop_pp": 7.5
+    }
+   ]
   },
   {
    "claim_id": "C0133314",
@@ -603,7 +794,21 @@
    "plan": "EPO",
    "billed_amount": 557.0,
    "p_denial": 0.877,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.2
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 5.8
+    },
+    {
+     "feature": "Plan",
+     "risk_drop_pp": 2.6
+    }
+   ]
   },
   {
    "claim_id": "C0132775",
@@ -613,7 +818,21 @@
    "plan": "EPO",
    "billed_amount": 434.0,
    "p_denial": 0.877,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 73.2
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 5.8
+    },
+    {
+     "feature": "Plan",
+     "risk_drop_pp": 2.6
+    }
+   ]
   },
   {
    "claim_id": "C0133918",
@@ -623,7 +842,21 @@
    "plan": "EPO",
    "billed_amount": 262.0,
    "p_denial": 0.877,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.2
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 15.3
+    },
+    {
+     "feature": "Plan",
+     "risk_drop_pp": 2.6
+    }
+   ]
   },
   {
    "claim_id": "C0132951",
@@ -633,7 +866,21 @@
    "plan": "HMO",
    "billed_amount": 173.0,
    "p_denial": 0.876,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.2
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 14.3
+    },
+    {
+     "feature": "Plan",
+     "risk_drop_pp": 2.6
+    }
+   ]
   },
   {
    "claim_id": "C0132847",
@@ -643,7 +890,21 @@
    "plan": "PPO",
    "billed_amount": 543.0,
    "p_denial": 0.876,
-   "is_denied": 1
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 76.3
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 1.2
+    },
+    {
+     "feature": "Member age",
+     "risk_drop_pp": 0.7
+    }
+   ]
   }
  ],
  "high_cost_model": {

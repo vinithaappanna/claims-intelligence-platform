@@ -117,3 +117,49 @@ def test_dashboard_makes_no_avoidability_claim_from_aggregates(built):
     html = dashboard.render(built[0])
     assert "points at avoidable visits" not in html
     assert "does not show whether any visit was avoidable" in html
+
+
+def test_psi_is_zero_for_identical_and_large_for_shifted():
+    import numpy as np
+    import pandas as pd
+    from claimsiq import drift
+    rng = np.random.default_rng(0)
+    a = pd.Series(rng.normal(0, 1, 5000))
+    assert drift.psi_numeric(a, a) == 0.0
+    assert drift.psi_numeric(a, pd.Series(rng.normal(0, 1, 5000))) < 0.05
+    assert drift.psi_numeric(a, pd.Series(rng.normal(1.5, 1, 5000))) > drift.PSI_ACT
+    assert drift.psi_numeric(pd.Series([3.0] * 50), pd.Series([3.0] * 50)) == 0.0     # constant input
+    assert drift.psi_numeric(pd.Series([], dtype=float), a) == 0.0
+    c1, c2 = pd.Series(["A"] * 80 + ["B"] * 20), pd.Series(["A"] * 40 + ["B"] * 60)
+    assert drift.psi_categorical(c1, c1) == 0.0 and drift.psi_categorical(c1, c2) > drift.PSI_ACT
+    assert [drift.status(x) for x in (0.05, 0.1, 0.3)] == ["stable", "watch", "act"]
+
+
+def test_reason_codes_rank_inputs_by_risk_drop_and_skip_small_effects():
+    import numpy as np
+    import pandas as pd
+    from claimsiq import drift
+    predict = lambda fr: 0.1 + 0.5 * (fr["a"].to_numpy() > 0) + 0.2 * (fr["b"].to_numpy() > 0) + 0.001 * (fr["c"].to_numpy() > 0)
+    fr = pd.DataFrame({"a": [1, 0, 1], "b": [1, 1, 0], "c": [1, 1, 1]})
+    out = drift.reason_codes(predict, fr, {"a": 0, "b": 0, "c": 0}, ["a", "b", "c"], {"a": "A"})
+    assert [r["feature"] for r in out[0]] == ["A", "b"] and out[0][0]["risk_drop_pp"] == 50.0
+    assert [r["feature"] for r in out[1]] == ["b"]          # a is already at reference; c is under the 0.5pp floor
+    assert [r["feature"] for r in out[2]] == ["A"]
+    assert "c" not in {r["feature"] for rows in out for r in rows}
+
+
+def test_pipeline_reports_drift_and_reason_codes_with_caveats(built):
+    r = built[0]
+    dr = r["denial_model"]["drift"]
+    assert dr["rows"] and all(x["psi"] >= 0 for x in dr["rows"]) and "rule of thumb" in dr["note"]
+    assert [x["psi"] for x in dr["rows"]] == sorted((x["psi"] for x in dr["rows"]), reverse=True)
+    w = r["denial_worklist"]
+    assert len(w) == 15 and all(isinstance(x["reasons"], list) and len(x["reasons"]) <= 3 for x in w)
+    assert any(x["reasons"] for x in w)
+
+
+def test_dashboard_labels_reason_codes_as_model_behavior_not_causes(built):
+    from claimsiq import dashboard
+    import inspect
+    src = inspect.getsource(dashboard)
+    assert "not causes" in src and "rule of thumb" in src

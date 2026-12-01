@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 <section id="denials"><div class="grid">
   <div class="card"><h3>Denied billed dollars by reason</h3><p class="n">Denied billed dollars by stated reason. Billed amounts are charges, not collectible dollars.</p><div id="c_reason" class="chart"></div></div>
   <div class="card"><h3>Denial rate by month</h3><p class="n">Share of clean claims denied.</p><div id="c_drate" class="chart"></div></div>
-  <div class="card" style="grid-column:1/-1"><h3>Highest denial-risk claims in the test window</h3><p class="n">Scored by the denial model on months it never saw in training. "Outcome" is what actually happened.</p><div id="t_work"></div></div></div></section>
+  <div class="card" style="grid-column:1/-1"><h3>Highest denial-risk claims in the test window</h3><p class="n">Scored by the denial model on months it never saw in training. "Outcome" is what actually happened. "Model-sensitive inputs" lists the inputs that, set to the training typical value, lower this claim's predicted risk the most: they describe model behavior, not causes, and say nothing about the provider or claim being wrong.</p><div id="t_work"></div></div></div></section>
 <section id="providers"><div class="grid">
   <div class="card" style="grid-column:1/-1"><h3>Provider billing and denial profile</h3><p class="n">Each dot is a provider with at least 40 claims. Outliers are flagged where billed-to-allowed sits two or more standard deviations above specialty peers. A screen for review, not a finding of fault.</p><div id="c_prov" class="chart tall"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Top outliers</h3><div id="t_prov"></div></div></div></section>
@@ -90,7 +90,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card"><h3>Which features the denial model relies on</h3><p class="n">Drop in AUC when each feature is shuffled on held-out claims. Describes the model, not the cause of denials.</p><div id="c_imp" class="chart"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Model vs simple rules</h3><div id="t_model"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>How certain are the headline numbers?</h3><p class="n" id="ci_note"></p><div id="t_ci"></div></div>
-  <div class="card" style="grid-column:1/-1"><h3>Denial model errors by plan and age band (diagnostic)</h3><p class="n" id="sub_note"></p><div id="t_sub"></div></div></div></section>
+  <div class="card" style="grid-column:1/-1"><h3>Denial model errors by plan and age band (diagnostic)</h3><p class="n" id="sub_note"></p><div id="t_sub"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Input drift, held-out months vs training months</h3><p class="n" id="drift_note"></p><div id="t_drift"></div></div></div></section>
 <section id="quality"><div class="kpis" id="dqkpis"></div><div class="grid">
   <div class="card"><h3>Rows rejected by rule</h3><p class="n">Defects injected into the raw extract on purpose; the pipeline must find every one.</p><div id="c_dq" class="chart"></div></div>
   <div class="card"><h3>Quality gates on the clean fact table</h3><div id="gates"></div></div></div></section>
@@ -177,8 +178,8 @@ function renderDenials(){
   const M=monthly(sel.value);
   Plotly.react('c_drate',[{x:M.map(r=>r.month),y:M.map(r=>r.claims?r.denied/r.claims:null),mode:'lines+markers',line:{color:C.red,width:3},name:'Denial rate'}],L({yaxis:{tickformat:'.1%',gridcolor:'#eef1f6'}}),CFG);
   const w=D.denial_worklist;
-  document.getElementById('t_work').innerHTML='<table><tr><th>Claim</th><th>Provider</th><th>Procedure</th><th>Category</th><th>Plan</th><th>Billed</th><th>Risk</th><th>Outcome</th></tr>'+
-    w.map(r=>`<tr><td>${r.claim_id}</td><td>${r.provider_id}</td><td>${r.procedure_code}</td><td>${r.category}</td><td>${r.plan}</td><td>${money(r.billed_amount)}</td><td>${pct(r.p_denial,0)}</td><td class="${r.is_denied?'bad':'ok'}">${r.is_denied?'denied':'paid'}</td></tr>`).join('')+'</table>';
+  document.getElementById('t_work').innerHTML='<table><tr><th>Claim</th><th>Provider</th><th>Procedure</th><th>Category</th><th>Plan</th><th>Billed</th><th>Risk</th><th style="text-align:left">Model-sensitive inputs</th><th>Outcome</th></tr>'+
+    w.map(r=>`<tr><td>${r.claim_id}</td><td>${r.provider_id}</td><td>${r.procedure_code}</td><td>${r.category}</td><td>${r.plan}</td><td>${money(r.billed_amount)}</td><td>${pct(r.p_denial,0)}</td><td style="text-align:left">${(r.reasons||[]).map(x=>x.feature+' (-'+x.risk_drop_pp.toFixed(1)+' pp)').join('; ')||'none above 0.5 pp'}</td><td class="${r.is_denied?'bad':'ok'}">${r.is_denied?'denied':'paid'}</td></tr>`).join('')+'</table>';
 }
 
 function renderProviders(){
@@ -230,6 +231,9 @@ function renderModels(){
   document.getElementById('sub_note').textContent=V.notes[1]+' '+V.notes[0];
   const sg=(t,rows)=>`<tr><th colspan="6" style="background:#f4f6fb">${t}</th></tr>`+rows.map(r=>`<tr><td>${r.group}</td><td>${r.claims.toLocaleString()}</td><td>${pct(r.actual_rate)}</td><td>${pct(r.mean_predicted)}</td><td>${(r.calibration_gap_pp>=0?'+':'')+r.calibration_gap_pp.toFixed(2)} pp</td><td>${r.auc==null?'n/a (low volume)':r.auc.toFixed(3)}</td></tr>`).join('');
   document.getElementById('t_sub').innerHTML=`<table><tr><th>Group</th><th>Held-out claims</th><th>Actual denial rate</th><th>Mean predicted</th><th>Calibration gap</th><th>AUC</th></tr>${sg('Plan',V.subgroups.plan)}${sg('Age band',V.subgroups.age_band)}</table>`;
+  const dr=D.denial_model.drift;
+  document.getElementById('drift_note').textContent=dr.note;
+  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
 }
 
 function renderQuality(){
