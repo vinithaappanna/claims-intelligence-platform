@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-01",
+ "generated_on": "2026-12-02",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -113,6 +113,57 @@
    "duplicate_claim_id": 134,
    "unknown_procedure": 134
   }
+ },
+ "contracts": {
+  "tables": [
+   {
+    "table": "claims",
+    "rows": 134226,
+    "structural": [],
+    "rules": {
+     "billed_amount:below_minimum": 134,
+     "claim_id:duplicate_key": 134,
+     "member_id:null": 134,
+     "procedure_code:no_match_in_procedures.procedure_code": 134
+    },
+    "bad_rows": 536,
+    "bad_row_rate": 0.00399,
+    "allowed_bad_row_rate": 0.02,
+    "passed": true
+   },
+   {
+    "table": "members",
+    "rows": 6000,
+    "structural": [],
+    "rules": {},
+    "bad_rows": 0,
+    "bad_row_rate": 0.0,
+    "allowed_bad_row_rate": 0.0,
+    "passed": true
+   },
+   {
+    "table": "providers",
+    "rows": 320,
+    "structural": [],
+    "rules": {},
+    "bad_rows": 0,
+    "bad_row_rate": 0.0,
+    "allowed_bad_row_rate": 0.0,
+    "passed": true
+   },
+   {
+    "table": "procedures",
+    "rows": 18,
+    "structural": [],
+    "rules": {},
+    "bad_rows": 0,
+    "bad_row_rate": 0.0,
+    "allowed_bad_row_rate": 0.0,
+    "passed": true
+   }
+  ],
+  "all_passed": true,
+  "note": "Checks the shape and allowed values of the raw files. It does not show the values are true."
  },
  "forecast": {
   "history": [

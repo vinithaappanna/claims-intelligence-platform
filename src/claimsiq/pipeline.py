@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import brief, dashboard, generate, ingest, insights, models, quality, validation
+from . import brief, contracts, dashboard, generate, ingest, insights, models, quality, validation
 from .config import DB_PATH, DOCS_DIR, GEN, RAW_DIR, REPORTS_DIR, GenConfig
 
 
@@ -30,6 +30,7 @@ def clean_nan(obj):
 def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path = DB_PATH):
     data = generate.generate(cfg)
     ingest.write_raw(data, raw_dir)
+    contract_report = contracts.enforce(raw_dir)   # structural or row-rate breach stops the run before any ETL
     end = last_month(cfg)
     as_of = (pd.Period(end, freq="M").end_time).strftime("%Y-%m-%d")
     con = ingest.run_etl(raw_dir, db_path, cfg.start_month, end, as_of)
@@ -54,7 +55,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
     prov = ingest.table(con, "mart_provider")
     results = {
         "generated_on": date.today().isoformat(), "synthetic": True, "config": cfg.__dict__, "kpis": kpis,
-        "quality": dq, "forecast": fc, "denial_model": denial["metrics"], "validation": valid, "denial_worklist": denial["worklist"],
+        "quality": dq, "contracts": contract_report, "forecast": fc, "denial_model": denial["metrics"], "validation": valid, "denial_worklist": denial["worklist"],
         "high_cost_model": high["metrics"], "outreach": high["outreach"], "recommendations": recs,
         "monthly": monthly.round(2).to_dict("records"), "category": cat.round(2).to_dict("records"),
         "denial_reasons": reasons.round(2).to_dict("records"),

@@ -16,6 +16,8 @@ jobs:
       - run: PYTHONPATH=src python -m pytest -q
       - name: Run the pipeline end to end
         run: PYTHONPATH=src python -m claimsiq.pipeline
+      - name: Data contracts on the raw extract (fails the build on a breach)
+        run: PYTHONPATH=src python -m claimsiq.contracts
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard
