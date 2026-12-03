@@ -1,0 +1,257 @@
+{
+ "batches": [
+  {
+   "batch": "2025-01",
+   "rows_in": 568,
+   "new": 567,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-02",
+   "rows_in": 684,
+   "new": 683,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-03",
+   "rows_in": 846,
+   "new": 844,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 2
+  },
+  {
+   "batch": "2025-04",
+   "rows_in": 691,
+   "new": 690,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-05",
+   "rows_in": 703,
+   "new": 703,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2025-06",
+   "rows_in": 686,
+   "new": 685,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-07",
+   "rows_in": 688,
+   "new": 688,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2025-08",
+   "rows_in": 727,
+   "new": 726,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-09",
+   "rows_in": 719,
+   "new": 718,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-10",
+   "rows_in": 818,
+   "new": 818,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2025-11",
+   "rows_in": 805,
+   "new": 804,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2025-12",
+   "rows_in": 927,
+   "new": 926,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-01",
+   "rows_in": 900,
+   "new": 900,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2026-02",
+   "rows_in": 875,
+   "new": 874,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-03",
+   "rows_in": 990,
+   "new": 989,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-04",
+   "rows_in": 883,
+   "new": 882,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-05",
+   "rows_in": 866,
+   "new": 866,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2026-06",
+   "rows_in": 743,
+   "new": 742,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-07",
+   "rows_in": 754,
+   "new": 752,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 2
+  },
+  {
+   "batch": "2026-08",
+   "rows_in": 751,
+   "new": 750,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 1
+  },
+  {
+   "batch": "2026-09",
+   "rows_in": 666,
+   "new": 666,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2026-10",
+   "rows_in": 777,
+   "new": 777,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2026-11",
+   "rows_in": 211,
+   "new": 211,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2026-12",
+   "rows_in": 40,
+   "new": 40,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2027-01",
+   "rows_in": 13,
+   "new": 13,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2027-02",
+   "rows_in": 9,
+   "new": 9,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2027-03",
+   "rows_in": 8,
+   "new": 8,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2027-04",
+   "rows_in": 6,
+   "new": 6,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  },
+  {
+   "batch": "2027-05",
+   "rows_in": 4,
+   "new": 4,
+   "revised": 0,
+   "unchanged": 0,
+   "duplicate_in_batch": 0
+  }
+ ],
+ "replay": {
+  "batch": "replay-2025-01",
+  "rows_in": 568,
+  "new": 0,
+  "revised": 0,
+  "unchanged": 567,
+  "duplicate_in_batch": 1
+ },
+ "correction": {
+  "batch": "late-correction",
+  "rows_in": 25,
+  "new": 0,
+  "revised": 25,
+  "unchanged": 0,
+  "duplicate_in_batch": 0
+ },
+ "loaded_rows": 17341,
+ "full_load_rows": 17341,
+ "same_claim_ids_as_full_load": true,
+ "claims_revised": 25,
+ "note": "Synthetic. Equality is checked on claim ids and counts; revised rows differ from a full load by design (they carry the correction). Within-batch duplicates keep the first occurrence in file order."
+}

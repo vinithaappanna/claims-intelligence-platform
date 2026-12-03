@@ -20,6 +20,7 @@ A mid-size plan (6,000 members, 320 providers, 22 months of claims) wants to kno
 | Ingest + ETL | Raw CSV to DuckDB; SQL staging, rejects table, `fact_claim`, dimensions, marts | `sql/`, `ingest.py` |
 | Data quality | Reject counts per rule (must equal the injected defects) plus 9 gates on the clean table | `quality.py` |
 | Data contracts | Column names, order, types, allowed values, keys and references on the raw files, checked before the ETL. Structural breaches always fail; the claims feed tolerates up to 2% bad rows (the deliberate corruption), dimensions tolerate none. Run `PYTHONPATH=src python -m claimsiq.contracts`; CI runs it and the pipeline stops on a breach. Shape only, not truth. | `contracts.py` |
+| Incremental loads | Applies claim feeds batch by batch against a ledger of row hashes: new, revised (late correction), unchanged and in-batch duplicate rows are counted separately, and replaying a batch changes nothing. The demo splits the extract by submit month, replays one month, applies a synthetic correction and checks claim ids against a full load. Run `PYTHONPATH=src python -m claimsiq.incremental`; CI runs it. Decides which raw rows to take, not whether they are true. | `incremental.py` |
 | Models | Denial classifier, high-cost member model, PMPM forecast, each with an honest baseline | `models.py` |
 | Validation | Paired bootstrap intervals, seasonal-naive and rolling-origin forecast checks, subgroup error diagnostic | `validation.py` |
 | Insights | 7 ranked recommendations with annual impact and assumptions | `insights.py` |
