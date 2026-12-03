@@ -25,7 +25,7 @@ def test_revision_replaces_row_and_counts():
     con = inc.new_ledger()
     inc.apply_batch(con, df([A, B]), "b1")
     changed = A[:4] + ["90.0"] + A[5:]
-    out = inc.apply_batch(con, df([changed]), "fix")
+    out = inc.apply_batch(con, df([changed]), "fix", kind="correction")
     assert out["revised"] == 1 and out["new"] == 0
     assert con.execute("SELECT paid_amount FROM loaded_claims WHERE claim_id='C0000001'").fetchone()[0] == "90.0"
     assert con.execute("SELECT count(*) FROM loaded_claims").fetchone()[0] == 2
@@ -51,4 +51,27 @@ def test_demo_run_on_generated_extract(small_cfg, tmp_path):
     ingest.write_raw(generate.generate(small_cfg), tmp_path)
     out = inc.run(tmp_path)
     assert out["replay"]["new"] == 0 and out["replay"]["revised"] == 0
-    assert out["same_claim_ids_as_full_load"] and out["claims_revised"] > 0
+    assert out["baseline_content_matches_full_load"] and out["replay_leaves_content_unchanged"]
+    assert out["corrected_content_matches_full_recompute"] and out["claims_revised"] > 0
+    assert out["digests"]["baseline_full"] != out["digests"]["corrected_full"]   # the correction really changed content
+
+
+def test_cross_batch_conflict_first_loaded_wins_but_correction_replaces():
+    con = inc.new_ledger()
+    inc.apply_batch(con, df([A]), "jan")
+    other = A[:4] + ["7.0"] + A[5:]
+    out = inc.apply_batch(con, df([other]), "feb")                  # same id, different content, feed batch
+    assert out["conflict_skipped"] == 1 and out["revised"] == 0
+    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchone()[0] == "100.0"
+    out = inc.apply_batch(con, df([other]), "fix", kind="correction")
+    assert out["revised"] == 1
+    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchone()[0] == "7.0"
+
+
+def test_full_recompute_applies_corrections_by_key():
+    full = df([A, B])
+    corr = df([A[:4] + ["1.0"] + A[5:]])
+    out = inc.apply_corrections_full(full, corr)
+    assert out.loc[out.claim_id == "C0000001", "paid_amount"].iloc[0] == "1.0"
+    assert out.loc[out.claim_id == "C0000002", "paid_amount"].iloc[0] == "0"
+    assert inc.snapshot_digest(out) != inc.snapshot_digest(full)

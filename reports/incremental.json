@@ -6,6 +6,7 @@
    "new": 567,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -14,6 +15,7 @@
    "new": 683,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -22,6 +24,7 @@
    "new": 844,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 2
   },
   {
@@ -30,6 +33,7 @@
    "new": 690,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -38,6 +42,7 @@
    "new": 703,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -46,6 +51,7 @@
    "new": 685,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -54,6 +60,7 @@
    "new": 688,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -62,6 +69,7 @@
    "new": 726,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -70,6 +78,7 @@
    "new": 718,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -78,6 +87,7 @@
    "new": 818,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -86,6 +96,7 @@
    "new": 804,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -94,6 +105,7 @@
    "new": 926,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -102,6 +114,7 @@
    "new": 900,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -110,6 +123,7 @@
    "new": 874,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -118,6 +132,7 @@
    "new": 989,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -126,6 +141,7 @@
    "new": 882,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -134,6 +150,7 @@
    "new": 866,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -142,6 +159,7 @@
    "new": 742,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -150,6 +168,7 @@
    "new": 752,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 2
   },
   {
@@ -158,6 +177,7 @@
    "new": 750,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 1
   },
   {
@@ -166,6 +186,7 @@
    "new": 666,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -174,6 +195,7 @@
    "new": 777,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -182,6 +204,7 @@
    "new": 211,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -190,6 +213,7 @@
    "new": 40,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -198,6 +222,7 @@
    "new": 13,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -206,6 +231,7 @@
    "new": 9,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -214,6 +240,7 @@
    "new": 8,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -222,6 +249,7 @@
    "new": 6,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   },
   {
@@ -230,6 +258,7 @@
    "new": 4,
    "revised": 0,
    "unchanged": 0,
+   "conflict_skipped": 0,
    "duplicate_in_batch": 0
   }
  ],
@@ -239,6 +268,7 @@
   "new": 0,
   "revised": 0,
   "unchanged": 567,
+  "conflict_skipped": 0,
   "duplicate_in_batch": 1
  },
  "correction": {
@@ -247,11 +277,20 @@
   "new": 0,
   "revised": 25,
   "unchanged": 0,
+  "conflict_skipped": 0,
   "duplicate_in_batch": 0
  },
  "loaded_rows": 17341,
  "full_load_rows": 17341,
- "same_claim_ids_as_full_load": true,
  "claims_revised": 25,
- "note": "Synthetic. Equality is checked on claim ids and counts; revised rows differ from a full load by design (they carry the correction). Within-batch duplicates keep the first occurrence in file order."
+ "baseline_content_matches_full_load": true,
+ "replay_leaves_content_unchanged": true,
+ "corrected_content_matches_full_recompute": true,
+ "digests": {
+  "baseline_incremental": "ee3e692c94529e03f47de22445a3b5234968660a9d7097c82d5e4ce8ccadb834",
+  "baseline_full": "ee3e692c94529e03f47de22445a3b5234968660a9d7097c82d5e4ce8ccadb834",
+  "corrected_incremental": "84acbfe23cdfab09d24b037b5c10b519dbb24e1f85948098906eecec1a801be9",
+  "corrected_full": "84acbfe23cdfab09d24b037b5c10b519dbb24e1f85948098906eecec1a801be9"
+ },
+ "scope": "Compares canonical full-row raw text (all columns, sorted by claim_id), not typed or cleaned values and not downstream marts or models. Duplicate precedence: first row in file order inside a batch, first-loaded across feed batches; only correction batches replace content. The correction batch is synthetic (25 paid amounts x 0.9) and tests mechanics, not real adjudication behaviour."
 }
