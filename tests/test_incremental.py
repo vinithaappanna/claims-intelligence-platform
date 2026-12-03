@@ -18,7 +18,7 @@ def test_new_then_replay_is_a_no_op():
     assert (first["new"], first["revised"], first["unchanged"]) == (2, 0, 0)
     again = inc.apply_batch(con, df([A, B]), "b1-replay")
     assert (again["new"], again["revised"], again["unchanged"]) == (0, 0, 2)
-    assert con.execute("SELECT count(*) FROM loaded_claims").fetchone()[0] == 2
+    assert con.execute("SELECT count(*) FROM loaded_claims").fetchall()[0][0] == 2
 
 
 def test_revision_replaces_row_and_counts():
@@ -27,9 +27,9 @@ def test_revision_replaces_row_and_counts():
     changed = A[:4] + ["90.0"] + A[5:]
     out = inc.apply_batch(con, df([changed]), "fix", kind="correction")
     assert out["revised"] == 1 and out["new"] == 0
-    assert con.execute("SELECT paid_amount FROM loaded_claims WHERE claim_id='C0000001'").fetchone()[0] == "90.0"
-    assert con.execute("SELECT count(*) FROM loaded_claims").fetchone()[0] == 2
-    assert con.execute("SELECT revisions, last_batch FROM ledger WHERE claim_id='C0000001'").fetchone() == (1, "fix")
+    assert con.execute("SELECT paid_amount FROM loaded_claims WHERE claim_id='C0000001'").fetchall()[0][0] == "90.0"
+    assert con.execute("SELECT count(*) FROM loaded_claims").fetchall()[0][0] == 2
+    assert con.execute("SELECT revisions, last_batch FROM ledger WHERE claim_id='C0000001'").fetchall()[0] == (1, "fix")
 
 
 def test_duplicate_inside_batch_first_wins():
@@ -37,7 +37,7 @@ def test_duplicate_inside_batch_first_wins():
     dup = A[:4] + ["5.0"] + A[5:]
     out = inc.apply_batch(con, df([A, dup]), "b1")
     assert out["duplicate_in_batch"] == 1 and out["new"] == 1
-    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchone()[0] == "100.0"
+    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchall()[0][0] == "100.0"
 
 
 def test_monthly_batches_and_unparseable_bucket():
@@ -62,10 +62,10 @@ def test_cross_batch_conflict_first_loaded_wins_but_correction_replaces():
     other = A[:4] + ["7.0"] + A[5:]
     out = inc.apply_batch(con, df([other]), "feb")                  # same id, different content, feed batch
     assert out["conflict_skipped"] == 1 and out["revised"] == 0
-    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchone()[0] == "100.0"
+    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchall()[0][0] == "100.0"
     out = inc.apply_batch(con, df([other]), "fix", kind="correction")
     assert out["revised"] == 1
-    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchone()[0] == "7.0"
+    assert con.execute("SELECT paid_amount FROM loaded_claims").fetchall()[0][0] == "7.0"
 
 
 def test_full_recompute_applies_corrections_by_key():

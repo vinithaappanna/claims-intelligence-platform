@@ -68,7 +68,7 @@ def apply_batch(con: duckdb.DuckDBPyConnection, batch: pd.DataFrame, batch_id: s
     if len(work):
         work["_cls"] = cls[work.index]
         con.register("work", work)
-        if con.execute("SELECT count(*) FROM loaded_claims").fetchone()[0] == 0 and "member_id" not in [r[0] for r in con.execute("DESCRIBE loaded_claims").fetchall()]:
+        if con.execute("SELECT count(*) FROM loaded_claims").fetchall()[0][0] == 0 and "member_id" not in [r[0] for r in con.execute("DESCRIBE loaded_claims").fetchall()]:
             con.execute("DROP TABLE loaded_claims")
             con.execute("CREATE TABLE loaded_claims AS SELECT * EXCLUDE (row_hash, _cls) FROM work WHERE FALSE")
         con.execute("DELETE FROM loaded_claims WHERE claim_id IN (SELECT claim_id FROM work)")
@@ -136,8 +136,8 @@ def run(raw_dir: Path = RAW_DIR) -> dict:
     corr = apply_batch(con, corr_df, "late-correction", kind="correction")
     corrected_inc = snapshot_digest(loaded())
     corrected_full = snapshot_digest(apply_corrections_full(full_load(claims), corr_df))
-    n_loaded = con.execute("SELECT count(*) FROM loaded_claims").fetchone()[0]
-    changed = con.execute("SELECT count(*) FROM ledger WHERE revisions > 0").fetchone()[0]
+    n_loaded = con.execute("SELECT count(*) FROM loaded_claims").fetchall()[0][0]
+    changed = con.execute("SELECT count(*) FROM ledger WHERE revisions > 0").fetchall()[0][0]
     con.close()
     return {"batches": log, "replay": replay, "correction": corr, "loaded_rows": n_loaded,
             "full_load_rows": len(full_load(claims)), "claims_revised": changed,
