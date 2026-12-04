@@ -20,6 +20,8 @@ jobs:
         run: PYTHONPATH=src python -m claimsiq.incremental
       - name: Data contracts on the raw extract (fails the build on a breach)
         run: PYTHONPATH=src python -m claimsiq.contracts
+      - name: Synthetic X12 837 round trip (writer and parser agree, malformed input is refused)
+        run: PYTHONPATH=src python -m claimsiq.x12
       - uses: actions/upload-artifact@v4
         with:
           name: dashboard

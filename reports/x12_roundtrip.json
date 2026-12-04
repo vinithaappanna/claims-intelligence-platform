@@ -1,0 +1,8 @@
+{
+ "claims_in": 200,
+ "claims_parsed": 200,
+ "rejected": [],
+ "round_trip_identical": true,
+ "segments": 1407,
+ "scope": "Simplified synthetic 837P-style subset; not validated against the implementation guide. A round trip proves the writer and parser agree with each other, not that real payer files would parse."
+}
