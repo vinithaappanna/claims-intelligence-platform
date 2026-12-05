@@ -25,7 +25,7 @@ A mid-size plan (6,000 members, 320 providers, 22 months of claims) wants to kno
 | Models | Denial classifier, high-cost member model, PMPM forecast, each with an honest baseline | `models.py` |
 | Validation | Paired bootstrap intervals, seasonal-naive and rolling-origin forecast checks, subgroup error diagnostic | `validation.py` |
 | Insights | 7 ranked recommendations with annual impact and assumptions | `insights.py` |
-| Dashboard | Single-file HTML, 8 tabs, plan filter | `dashboard.py` |
+| Dashboard | Single-file HTML, 8 tabs, plan filter; a headless-Chrome check that every tab renders | `dashboard.py`, `scripts/render_check.py` |
 
 ```mermaid
 flowchart LR
@@ -81,13 +81,22 @@ The Plan selector recomputes every KPI and chart in the browser, and `?plan=HMO`
 
 A test checks that the per-plan slices add up to the total.
 
+## Walkthrough: ten minutes, in order
+
+1. `pip install -r requirements.txt`, then `make test` (about 30 seconds). The tests cover the generator, ETL rejects, models, validation, contracts, incremental loads, X12 and the dashboard totals.
+2. `make run` builds everything: raw files, DuckDB, gates, models, `docs/index.html` and `reports/results.json`. The last lines print the headline numbers.
+3. Open `docs/index.html` (or the live link). Start on Overview, then Denials, then Models. On Models, read the baseline next to each model and the subgroup table, which is a diagnostic and not proof of fairness.
+4. `PYTHONPATH=src python -m claimsiq.contracts` checks the raw files against their contract. Edit a column name in `data/raw/claims.csv` and run it again to watch it fail.
+5. `PYTHONPATH=src python -m claimsiq.incremental` loads the claims in monthly batches and compares the result with a full load. `PYTHONPATH=src python -m claimsiq.x12` writes and re-reads `docs/sample_837.txt`.
+6. `python scripts/render_check.py` opens each dashboard tab in headless Chrome and checks it filled in (needs Chrome and network for the Plotly CDN). CI runs it. It shows the page renders, not that a chart is readable; look at the screenshots for that.
+
 ## Working demo vs production
 
 This is a working, tested, reproducible demo. What it is not:
 
-- **Not deployed.** The dashboard is a static HTML file built by the pipeline (CI uploads it as an artifact). There is no scheduler, no auth, no hosted warehouse, no monitoring.
+- **Static hosting only.** The dashboard is a static HTML file built by the pipeline and served from GitHub Pages (live link at the top). There is no scheduler, no auth, no hosted warehouse and no monitoring.
 - **Batch only.** No streaming. The main pipeline regenerates and rebuilds everything in DuckDB each run; incremental loading exists only as a separate demo (`claimsiq.incremental`) and is not wired into the pipeline.
-- **Synthetic inputs.** The ingest reads CSV in one fixed schema. It has not been tried against real X12 837 or FHIR feeds.
+- **Synthetic inputs.** The main ingest reads CSV in one fixed schema. The X12 837 reader handles only a simplified synthetic subset (see the table above) and has not been tried against real payer files or FHIR feeds.
 - **Models are not served.** They are trained and evaluated inside the pipeline; there is no registry, drift monitoring or retraining policy.
 - **Browser-side filtering.** The dashboard embeds the results as JSON, which is fine for a demo and would not scale to real claim volumes.
 
