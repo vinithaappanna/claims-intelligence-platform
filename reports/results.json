@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-04",
+ "generated_on": "2026-12-06",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -618,6 +618,112 @@
      "low_volume": false
     }
    ]
+  },
+  "review_flags": {
+   "plan": {
+    "review_frac": 0.1,
+    "threshold": 0.1251,
+    "flagged": 2260,
+    "groups": [
+     {
+      "group": "EPO",
+      "claims": 3414,
+      "flagged": 308,
+      "share_of_flagged": 0.1363,
+      "flag_rate": 0.0902,
+      "flag_rate_ratio": 0.902,
+      "precision": 0.3831,
+      "low_volume": false
+     },
+     {
+      "group": "HDHP",
+      "claims": 5896,
+      "flagged": 608,
+      "share_of_flagged": 0.269,
+      "flag_rate": 0.1031,
+      "flag_rate_ratio": 1.031,
+      "precision": 0.3141,
+      "low_volume": false
+     },
+     {
+      "group": "HMO",
+      "claims": 4785,
+      "flagged": 399,
+      "share_of_flagged": 0.1765,
+      "flag_rate": 0.0834,
+      "flag_rate_ratio": 0.834,
+      "precision": 0.3509,
+      "low_volume": false
+     },
+     {
+      "group": "PPO",
+      "claims": 8510,
+      "flagged": 945,
+      "share_of_flagged": 0.4181,
+      "flag_rate": 0.111,
+      "flag_rate_ratio": 1.111,
+      "precision": 0.3185,
+      "low_volume": false
+     }
+    ]
+   },
+   "age_band": {
+    "review_frac": 0.1,
+    "threshold": 0.1251,
+    "flagged": 2260,
+    "groups": [
+     {
+      "group": "0-17",
+      "claims": 716,
+      "flagged": 54,
+      "share_of_flagged": 0.0239,
+      "flag_rate": 0.0754,
+      "flag_rate_ratio": 0.754,
+      "precision": 0.4815,
+      "low_volume": false
+     },
+     {
+      "group": "18-34",
+      "claims": 5165,
+      "flagged": 511,
+      "share_of_flagged": 0.2261,
+      "flag_rate": 0.0989,
+      "flag_rate_ratio": 0.99,
+      "precision": 0.3679,
+      "low_volume": false
+     },
+     {
+      "group": "35-49",
+      "claims": 6247,
+      "flagged": 628,
+      "share_of_flagged": 0.2779,
+      "flag_rate": 0.1005,
+      "flag_rate_ratio": 1.006,
+      "precision": 0.3408,
+      "low_volume": false
+     },
+     {
+      "group": "50-64",
+      "claims": 5018,
+      "flagged": 542,
+      "share_of_flagged": 0.2398,
+      "flag_rate": 0.108,
+      "flag_rate_ratio": 1.08,
+      "precision": 0.2731,
+      "low_volume": false
+     },
+     {
+      "group": "65+",
+      "claims": 5459,
+      "flagged": 525,
+      "share_of_flagged": 0.2323,
+      "flag_rate": 0.0962,
+      "flag_rate_ratio": 0.962,
+      "precision": 0.3314,
+      "low_volume": false
+     }
+    ]
+   }
   },
   "notes": [
    "Intervals reflect resampling of this synthetic held-out set only; they do not cover generator or real-world shift.",

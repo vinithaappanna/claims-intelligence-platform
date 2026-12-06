@@ -77,6 +77,42 @@ def subgroup_diagnostic(df: pd.DataFrame, group_col: str, y_col: str = "is_denie
     return out
 
 
+def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float = 0.10, y_col: str = "is_denied",
+                           p_col: str = "p_denial", min_claims: int = 300) -> dict:
+    """Who a fixed review budget would flag. The overall top `review_frac` of claims by score
+    is flagged (a hypothetical review scenario), then each group reports its share of flagged
+    claims, its flag rate, and precision among its flagged claims.
+
+    `flag_rate_ratio` is the group's flag rate divided by the overall flag rate: 1.0 means the
+    group is flagged at the overall rate. It is a diagnostic of where a score threshold lands, not a
+    test of fairness: groups can differ in true denial rate, and a ratio near 1.0 does not show the
+    model is fair. Groups under `min_claims` are marked `low_volume` and get no precision.
+    """
+    if not 0 < review_frac < 1:
+        raise ValueError("review_frac must be between 0 and 1")
+    n = len(df)
+    if n == 0:
+        return {"review_frac": review_frac, "threshold": None, "flagged": 0, "groups": []}
+    k = max(1, int(n * review_frac))
+    order = np.argsort(-df[p_col].to_numpy(), kind="stable")
+    flag = np.zeros(n, dtype=bool)
+    flag[order[:k]] = True
+    work = df.assign(_flag=flag)
+    overall_rate = k / n
+    groups = []
+    for g, d in work.groupby(group_col, observed=True, sort=True):
+        f = int(d["_flag"].sum())
+        rate = f / len(d)
+        groups.append({"group": str(g), "claims": int(len(d)), "flagged": f,
+                       "share_of_flagged": round(f / k, 4), "flag_rate": round(rate, 4),
+                       "flag_rate_ratio": round(rate / overall_rate, 3),
+                       "precision": round(float(d.loc[d["_flag"], y_col].mean()), 4)
+                       if f and len(d) >= min_claims else None,
+                       "low_volume": len(d) < min_claims})
+    return {"review_frac": review_frac, "threshold": round(float(df[p_col].to_numpy()[order[k - 1]]), 4),
+            "flagged": k, "groups": groups}
+
+
 def build(denial_df: pd.DataFrame, denial_scored: pd.DataFrame, high_eval: dict, n_boot: int = 200) -> dict:
     """Assemble the validation block stored in results.json."""
     d = denial_df[["claim_id", "plan", "age", "is_denied"]].merge(denial_scored, on="claim_id", how="inner")
@@ -94,6 +130,7 @@ def build(denial_df: pd.DataFrame, denial_scored: pd.DataFrame, high_eval: dict,
         "denial_auc": {k: denial_ci[k] for k in ("model", "model_ci", "n_boot_used")},
         "high_cost": hc,
         "subgroups": {"plan": subgroup_diagnostic(d, "plan"), "age_band": subgroup_diagnostic(d, "age_band")},
+        "review_flags": {"plan": review_flag_diagnostic(d, "plan"), "age_band": review_flag_diagnostic(d, "age_band")},
         "notes": ["Intervals reflect resampling of this synthetic held-out set only; they do not cover generator or real-world shift.",
                   "Subgroup rows are a diagnostic of error and calibration by group. They are not a test of fairness, and "
                   "small gaps do not show the model is fair."],

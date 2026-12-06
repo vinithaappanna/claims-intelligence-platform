@@ -79,3 +79,26 @@ def test_dashboard_discloses_baseline_and_fairness_caveat(built):
     html = dashboard.render(built[0])
     assert "seasonal-naive" in html and "diagnostic" in html
     assert "show the model is fair" in html or "not a test of fairness" in html
+
+
+def test_review_flag_diagnostic_math_and_guards():
+    import numpy as np
+    import pandas as pd
+    import pytest
+    from claimsiq.validation import review_flag_diagnostic
+    n = 20
+    df = pd.DataFrame({"g": ["a"] * 10 + ["b"] * 10,
+                       "p_denial": np.linspace(0.95, 0.0, n), "is_denied": [1, 1, 0, 1] + [0] * 16})
+    out = review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=5)
+    assert out["flagged"] == 4 and out["threshold"] == round(float(df["p_denial"].iloc[3]), 4)
+    a, b = out["groups"]
+    assert (a["flagged"], b["flagged"]) == (4, 0)                 # the top four scores all sit in group a
+    assert a["share_of_flagged"] == 1.0 and a["flag_rate"] == 0.4 and a["flag_rate_ratio"] == 2.0
+    assert a["precision"] == 0.75 and b["precision"] is None      # no flagged claims in b
+    assert b["flag_rate_ratio"] == 0.0
+    low = review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=50)
+    assert all(g["low_volume"] and g["precision"] is None for g in low["groups"])
+    with pytest.raises(ValueError):
+        review_flag_diagnostic(df, "g", review_frac=0)
+    assert review_flag_diagnostic(df.iloc[0:0], "g")["groups"] == []
+    assert review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=5) == out   # deterministic
