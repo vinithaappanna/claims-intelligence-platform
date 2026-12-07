@@ -102,3 +102,14 @@ def test_review_flag_diagnostic_math_and_guards():
         review_flag_diagnostic(df, "g", review_frac=0)
     assert review_flag_diagnostic(df.iloc[0:0], "g")["groups"] == []
     assert review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=5) == out   # deterministic
+
+
+def test_review_flags_are_in_results_and_dashboard_template(built):
+    from pathlib import Path
+    r = built[0]
+    for key in ("plan", "age_band"):
+        rf = r["validation"]["review_flags"][key]
+        assert sum(g["claims"] for g in rf["groups"]) == r["denial_model"]["test_rows"]
+        assert sum(g["flagged"] for g in rf["groups"]) == rf["flagged"]
+    src = (Path(__file__).resolve().parents[1] / "src" / "claimsiq" / "dashboard.py").read_text()
+    assert 'id="t_flag"' in src and "not a test of fairness" in src      # the panel exists and keeps its caveat
