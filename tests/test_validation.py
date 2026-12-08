@@ -113,3 +113,20 @@ def test_review_flags_are_in_results_and_dashboard_template(built):
         assert sum(g["flagged"] for g in rf["groups"]) == rf["flagged"]
     src = (Path(__file__).resolve().parents[1] / "src" / "claimsiq" / "dashboard.py").read_text()
     assert 'id="t_flag"' in src and "not a test of fairness" in src      # the panel exists and keeps its caveat
+
+
+def test_wilson_interval_known_values_and_review_flag_ci():
+    from claimsiq.validation import wilson_interval, review_flag_diagnostic
+    assert wilson_interval(0, 0) is None
+    lo, hi = wilson_interval(50, 100)
+    assert abs(lo - 0.4038) < 1e-3 and abs(hi - 0.5962) < 1e-3          # textbook Wilson for 50/100
+    assert wilson_interval(0, 10)[0] == 0.0 and wilson_interval(10, 10)[1] == 1.0
+    n_small, n_big = wilson_interval(5, 10), wilson_interval(500, 1000)
+    assert (n_small[1] - n_small[0]) > (n_big[1] - n_big[0])             # more data, narrower
+    import numpy as np, pandas as pd
+    rng = np.random.default_rng(0)
+    df = pd.DataFrame({"g": ["a"] * 500 + ["b"] * 500, "p_denial": rng.random(1000), "is_denied": rng.random(1000) < 0.3})
+    out = review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=100)
+    for g in out["groups"]:
+        assert g["precision_ci"][0] <= g["precision"] <= g["precision_ci"][1]
+    assert review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=5000)["groups"][0]["precision_ci"] is None

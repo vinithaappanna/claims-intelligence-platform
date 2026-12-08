@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-07",
+ "generated_on": "2026-12-08",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -633,6 +633,10 @@
       "flag_rate": 0.0902,
       "flag_rate_ratio": 0.902,
       "precision": 0.3831,
+      "precision_ci": [
+       0.3306,
+       0.4385
+      ],
       "low_volume": false
      },
      {
@@ -643,6 +647,10 @@
       "flag_rate": 0.1031,
       "flag_rate_ratio": 1.031,
       "precision": 0.3141,
+      "precision_ci": [
+       0.2785,
+       0.3521
+      ],
       "low_volume": false
      },
      {
@@ -653,6 +661,10 @@
       "flag_rate": 0.0834,
       "flag_rate_ratio": 0.834,
       "precision": 0.3509,
+      "precision_ci": [
+       0.3057,
+       0.3989
+      ],
       "low_volume": false
      },
      {
@@ -663,6 +675,10 @@
       "flag_rate": 0.111,
       "flag_rate_ratio": 1.111,
       "precision": 0.3185,
+      "precision_ci": [
+       0.2896,
+       0.3489
+      ],
       "low_volume": false
      }
     ]
@@ -680,6 +696,10 @@
       "flag_rate": 0.0754,
       "flag_rate_ratio": 0.754,
       "precision": 0.4815,
+      "precision_ci": [
+       0.3539,
+       0.6115
+      ],
       "low_volume": false
      },
      {
@@ -690,6 +710,10 @@
       "flag_rate": 0.0989,
       "flag_rate_ratio": 0.99,
       "precision": 0.3679,
+      "precision_ci": [
+       0.3272,
+       0.4106
+      ],
       "low_volume": false
      },
      {
@@ -700,6 +724,10 @@
       "flag_rate": 0.1005,
       "flag_rate_ratio": 1.006,
       "precision": 0.3408,
+      "precision_ci": [
+       0.3048,
+       0.3787
+      ],
       "low_volume": false
      },
      {
@@ -710,6 +738,10 @@
       "flag_rate": 0.108,
       "flag_rate_ratio": 1.08,
       "precision": 0.2731,
+      "precision_ci": [
+       0.2372,
+       0.3121
+      ],
       "low_volume": false
      },
      {
@@ -720,6 +752,10 @@
       "flag_rate": 0.0962,
       "flag_rate_ratio": 0.962,
       "precision": 0.3314,
+      "precision_ci": [
+       0.2925,
+       0.3728
+      ],
       "low_volume": false
      }
     ]

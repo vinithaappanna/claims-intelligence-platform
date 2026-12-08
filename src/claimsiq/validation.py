@@ -77,6 +77,18 @@ def subgroup_diagnostic(df: pd.DataFrame, group_col: str, y_col: str = "is_denie
     return out
 
 
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> list[float] | None:
+    """Wilson score interval for a proportion (95% by default). None when n is 0. It treats the n claims as
+    independent draws, which understates uncertainty if claims cluster by member or provider."""
+    if n <= 0:
+        return None
+    p = successes / n
+    d = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / d
+    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(float(max(0.0, centre - half)), 4), round(float(min(1.0, centre + half)), 4)]
+
+
 def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float = 0.10, y_col: str = "is_denied",
                            p_col: str = "p_denial", min_claims: int = 300) -> dict:
     """Who a fixed review budget would flag. The overall top `review_frac` of claims by score
@@ -86,7 +98,9 @@ def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float 
     `flag_rate_ratio` is the group's flag rate divided by the overall flag rate: 1.0 means the
     group is flagged at the overall rate. It is a diagnostic of where a score threshold lands, not a
     test of fairness: groups can differ in true denial rate, and a ratio near 1.0 does not show the
-    model is fair. Groups under `min_claims` are marked `low_volume` and get no precision.
+    model is fair. Groups under `min_claims` are marked `low_volume` and get no precision. `precision_ci` is
+    a 95% Wilson interval on that precision, treating flagged claims as independent draws (claims that
+    cluster by member or provider make it too narrow).
     """
     if not 0 < review_frac < 1:
         raise ValueError("review_frac must be between 0 and 1")
@@ -107,6 +121,8 @@ def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float 
                        "share_of_flagged": round(f / k, 4), "flag_rate": round(rate, 4),
                        "flag_rate_ratio": round(rate / overall_rate, 3),
                        "precision": round(float(d.loc[d["_flag"], y_col].mean()), 4)
+                       if f and len(d) >= min_claims else None,
+                       "precision_ci": wilson_interval(int(d.loc[d["_flag"], y_col].sum()), f)
                        if f and len(d) >= min_claims else None,
                        "low_volume": len(d) < min_claims})
     return {"review_frac": review_frac, "threshold": round(float(df[p_col].to_numpy()[order[k - 1]]), 4),
