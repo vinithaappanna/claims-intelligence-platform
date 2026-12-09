@@ -20,7 +20,7 @@ Give the operations team one ranked, evidence-linked list of review scenarios, b
 - Data trust: 9 of 9 quality gates pass; 804 of 134,226 raw rows rejected (0.60%).
 - Model usefulness (denial): ROC AUC 0.768 (95% interval 0.754 to 0.783) vs 0.681 for a three-rule baseline.
 - Model usefulness (high cost): top-decile lift 3.34x vs 3.22x for ranking by prior spend. The difference interval is -0.89 to +0.94, which includes zero, so the two are not distinguishable here.
-- Forecast: 3-month PMPM MAPE 10.3% vs 8.8% for a seasonal-naive baseline; rolling one-month-ahead over 10 origins 7.6% vs 13.5%. The winner depends on the window.
+- Forecast: 3-month PMPM MAPE 10.3% vs 8.8% for a seasonal-naive baseline; rolling one-month-ahead over 10 origins 7.6% vs 13.5%. The winner depends on the window. The forecast's 80% band held the next month in 5 of 10 of those origins (50% against 80% nominal), so the band is too narrow; ten origins is a small check.
 - Guardrails (must not get worse): any subgroup error gap should be reviewed, never read as proof of fairness; no recommendation blocks care or claims automatically.
 
 ## Scope

@@ -11,6 +11,8 @@ def test_brief_numbers_match_results(built):
     lo, hi = r["validation"]["denial_auc"]["model_ci"]
     assert f"{lo:.3f} to {hi:.3f}" in text
     assert f"{r['forecast']['backtest_mape_seasonal_naive']:.1%}" in text
+    ro = r['forecast']['rolling_origin_1m']
+    assert f"{ro['band_inside']} of {ro['origins']}" in text and "too narrow" in text
 
 
 def test_brief_lists_every_recommendation_in_rank_order(built):

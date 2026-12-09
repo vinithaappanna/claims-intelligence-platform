@@ -72,6 +72,25 @@ def test_forecast_reports_seasonal_naive_and_rolling_origin(built):
     assert 0 < f["backtest_mape_seasonal_naive"] < 0.5
     ro = f["rolling_origin_1m"]
     assert ro["origins"] >= 5 and 0 < ro["mape_model"] < 0.5 and 0 < ro["mape_seasonal_naive"] < 0.5
+    assert 0 <= ro["band_inside"] <= ro["origins"] and ro["band_nominal"] == 0.8
+    assert ro["band_coverage"] == round(ro["band_inside"] / ro["origins"], 3)
+
+
+def test_band_coverage_is_computed_from_each_origins_own_fit_not_the_published_band():
+    import numpy as np
+    import pandas as pd
+    import duckdb
+    from claimsiq import models
+    # trend + annual shape + modest noise (fixed seed): the band should cover most months; bounds only, no exact value
+    rng = np.random.default_rng(3)
+    months = pd.date_range("2024-01-01", periods=30, freq="MS")
+    pmpm = 100 + 2 * np.arange(30) + 8 * np.cos(2 * np.pi * (months.month - 1) / 12) + rng.normal(0, 3, 30)
+    con = duckdb.connect(":memory:")
+    df = pd.DataFrame({"month": months.strftime("%Y-%m-%d"), "paid": pmpm * 1000.0, "member_months": 1000})
+    con.register("d", df)
+    con.execute("CREATE TABLE mart_monthly_plan AS SELECT * FROM d")
+    ro = models.forecast_pmpm(con)["rolling_origin_1m"]
+    assert ro["origins"] == 18 and 0.5 <= ro["band_coverage"] <= 1.0      # an honest band should cover most months
 
 
 def test_dashboard_discloses_baseline_and_fairness_caveat(built):

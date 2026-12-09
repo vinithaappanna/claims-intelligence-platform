@@ -243,13 +243,19 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
     # seasonal-naive baseline: predict each held-out month with the same month a year earlier
     snaive_mape = (float(np.mean(np.abs((y[cut:] - y[cut - 12:len(y) - 12]) / y[cut:]))) if cut >= 12 else None)
     # rolling-origin check, one month ahead: refit at every origin with at least a year of history
-    roll_m, roll_s = [], []
+    roll_m, roll_s, inside = [], [], []
     for c in range(12, len(y)):
         b_, *_ = np.linalg.lstsq(design(t[:c], mo[:c]), y[:c], rcond=None)
-        roll_m.append(abs(y[c] - float((design(t[c:c + 1], mo[c:c + 1]) @ b_)[0])) / y[c])
+        pred_c = float((design(t[c:c + 1], mo[c:c + 1]) @ b_)[0])
+        roll_m.append(abs(y[c] - pred_c) / y[c])
         roll_s.append(abs(y[c] - y[c - 12]) / y[c])
+        # does the next month land inside the 80% band the model would have published at this origin?
+        sd_c = float((y[:c] - design(t[:c], mo[:c]) @ b_).std(ddof=4))
+        inside.append(abs(y[c] - pred_c) <= 1.28 * sd_c)
     rolling = {"origins": len(roll_m), "mape_model": round(float(np.mean(roll_m)), 4),
-               "mape_seasonal_naive": round(float(np.mean(roll_s)), 4)} if roll_m else None
+               "mape_seasonal_naive": round(float(np.mean(roll_s)), 4),
+               "band_inside": int(sum(inside)), "band_coverage": round(float(np.mean(inside)), 3),
+               "band_nominal": 0.8} if roll_m else None
     beta, *_ = np.linalg.lstsq(design(t, mo), y, rcond=None)
     resid = y - design(t, mo) @ beta
     sd = float(resid.std(ddof=4))

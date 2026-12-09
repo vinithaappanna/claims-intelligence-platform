@@ -50,7 +50,7 @@ flowchart LR
 | Denial model, ROC AUC (time split, tested on later months) | 0.768 vs 0.681 for a three-rule baseline |
 | Denial model, precision in riskiest 5% of claims | 52.9% (base rate 7.3%) |
 | High-cost member model, top-decile lift | 3.3x vs 3.2x for ranking by prior spend |
-| PMPM forecast, 3-month backtest MAPE | 10.3% (a seasonal-naive baseline scores 8.8% on the same months; over 10 rolling one-month-ahead origins the model scores 7.6% vs 13.5%) |
+| PMPM forecast, 3-month backtest MAPE | 10.3% (a seasonal-naive baseline scores 8.8% on the same months; over 10 rolling one-month-ahead origins the model scores 7.6% vs 13.5%, but its 80% band held the next month in only 5 of 10, so the band is too narrow) |
 | 95% bootstrap interval, denial AUC | 0.754 to 0.783 |
 | 95% bootstrap interval, high-cost lift minus prior-spend lift | -0.89 to +0.94 (includes zero) |
 
@@ -124,7 +124,7 @@ Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient b
 ## Limitations
 
 - All data is synthetic. Model metrics describe the generator, not real-world performance, and the dollar estimates are scenarios, not forecasts.
-- The PMPM series is noisy from big-ticket claims; the forecast is a simple trend plus seasonality with a wide band.
+- The PMPM series is noisy from big-ticket claims; the forecast is a simple trend plus seasonality, and its 80% band is too narrow: it uses in-sample residual spread and held the next month in 5 of 10 rolling origins (a small, overlapping check).
 - Provider outlier flags are screens for review, not findings of fault.
 
 ## Roadmap

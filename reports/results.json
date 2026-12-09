@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-08",
+ "generated_on": "2026-12-09",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -281,7 +281,10 @@
   "rolling_origin_1m": {
    "origins": 10,
    "mape_model": 0.0758,
-   "mape_seasonal_naive": 0.1351
+   "mape_seasonal_naive": 0.1351,
+   "band_inside": 5,
+   "band_coverage": 0.5,
+   "band_nominal": 0.8
   },
   "backtest_mape_seasonal_naive": 0.0878,
   "trend_per_month": 2.013,
