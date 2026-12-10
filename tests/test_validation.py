@@ -149,3 +149,23 @@ def test_wilson_interval_known_values_and_review_flag_ci():
     for g in out["groups"]:
         assert g["precision_ci"][0] <= g["precision"] <= g["precision_ci"][1]
     assert review_flag_diagnostic(df, "g", review_frac=0.2, min_claims=5000)["groups"][0]["precision_ci"] is None
+
+
+def test_published_band_uses_the_larger_of_in_sample_sd_and_one_step_rmse():
+    import numpy as np
+    import pandas as pd
+    import duckdb
+    from claimsiq import models
+    # a series whose level jumps: the in-sample fit is smooth but one-month-ahead misses are large
+    rng = np.random.default_rng(5)
+    months = pd.date_range("2024-01-01", periods=30, freq="MS")
+    pmpm = 100 + 2 * np.arange(30) + np.where(np.arange(30) % 7 == 0, 25, 0) + rng.normal(0, 1, 30)
+    con = duckdb.connect(":memory:")
+    con.register("d", pd.DataFrame({"month": months.strftime("%Y-%m-%d"), "paid": pmpm * 1000.0, "member_months": 1000}))
+    con.execute("CREATE TABLE mart_monthly_plan AS SELECT * FROM d")
+    f = models.forecast_pmpm(con)
+    ro = f["rolling_origin_1m"]
+    assert ro["band_sd_published"] == max(ro["in_sample_sd"], ro["one_step_rmse"]) and ro["band_widened"] == (ro["one_step_rmse"] > ro["in_sample_sd"])
+    half = (f["forecast"][0]["high"] - f["forecast"][0]["low"]) / 2
+    assert abs(half - 1.28 * ro["band_sd_published"]) < 0.02                       # the drawn band matches the stated SD
+    assert 0 <= ro["widened_band_inside_same_origins"] <= ro["origins"]

@@ -243,7 +243,7 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
     # seasonal-naive baseline: predict each held-out month with the same month a year earlier
     snaive_mape = (float(np.mean(np.abs((y[cut:] - y[cut - 12:len(y) - 12]) / y[cut:]))) if cut >= 12 else None)
     # rolling-origin check, one month ahead: refit at every origin with at least a year of history
-    roll_m, roll_s, inside = [], [], []
+    roll_m, roll_s, inside, roll_err = [], [], [], []
     for c in range(12, len(y)):
         b_, *_ = np.linalg.lstsq(design(t[:c], mo[:c]), y[:c], rcond=None)
         pred_c = float((design(t[c:c + 1], mo[c:c + 1]) @ b_)[0])
@@ -252,13 +252,23 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
         # does the next month land inside the 80% band the model would have published at this origin?
         sd_c = float((y[:c] - design(t[:c], mo[:c]) @ b_).std(ddof=4))
         inside.append(abs(y[c] - pred_c) <= 1.28 * sd_c)
+        roll_err.append(y[c] - pred_c)
+    # the in-sample residual SD is too small for out-of-sample months, so the published band uses the larger of it and the
+    # root-mean-square one-month-ahead error. That RMSE comes from the same origins, so its coverage is not a fresh test.
+    one_step_rmse = float(np.sqrt(np.mean(np.square(roll_err)))) if roll_err else None
     rolling = {"origins": len(roll_m), "mape_model": round(float(np.mean(roll_m)), 4),
                "mape_seasonal_naive": round(float(np.mean(roll_s)), 4),
                "band_inside": int(sum(inside)), "band_coverage": round(float(np.mean(inside)), 3),
-               "band_nominal": 0.8} if roll_m else None
+               "band_nominal": 0.8, "one_step_rmse": round(one_step_rmse, 3)} if roll_m else None
     beta, *_ = np.linalg.lstsq(design(t, mo), y, rcond=None)
     resid = y - design(t, mo) @ beta
-    sd = float(resid.std(ddof=4))
+    sd_in = float(resid.std(ddof=4))
+    sd = max(sd_in, one_step_rmse) if one_step_rmse is not None else sd_in
+    if rolling:
+        rolling["in_sample_sd"] = round(sd_in, 3)
+        rolling["band_widened"] = bool(sd > sd_in)
+        rolling["band_sd_published"] = round(sd, 3)
+        rolling["widened_band_inside_same_origins"] = int(sum(abs(e) <= 1.28 * sd for e in roll_err))
     f_idx = np.arange(len(y), len(y) + horizon)
     f_months = pd.date_range(months.iloc[-1] + pd.offsets.MonthBegin(1), periods=horizon, freq="MS")
     f_pred = design(f_idx, f_months.month.to_numpy()) @ beta
@@ -269,4 +279,4 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
             "rolling_origin_1m": rolling,
             "backtest_mape_seasonal_naive": None if snaive_mape is None else round(snaive_mape, 4),
             "trend_per_month": round(float(beta[1]), 3),
-            "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 residual SD"}
+            "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 x the larger of the in-sample residual SD and the one-month-ahead RMSE"}

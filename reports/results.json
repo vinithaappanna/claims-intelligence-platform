@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-09",
+ "generated_on": "2026-12-10",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -260,20 +260,20 @@
    {
     "month": "2026-11",
     "pmpm": 204.55,
-    "low": 189.32,
-    "high": 219.79
+    "low": 182.85,
+    "high": 226.25
    },
    {
     "month": "2026-12",
     "pmpm": 216.19,
-    "low": 200.96,
-    "high": 231.43
+    "low": 194.49,
+    "high": 237.89
    },
    {
     "month": "2027-01",
     "pmpm": 223.47,
-    "low": 208.24,
-    "high": 238.71
+    "low": 201.77,
+    "high": 245.17
    }
   ],
   "backtest_mape": 0.1027,
@@ -284,11 +284,16 @@
    "mape_seasonal_naive": 0.1351,
    "band_inside": 5,
    "band_coverage": 0.5,
-   "band_nominal": 0.8
+   "band_nominal": 0.8,
+   "one_step_rmse": 16.954,
+   "in_sample_sd": 11.902,
+   "band_widened": true,
+   "band_sd_published": 16.954,
+   "widened_band_inside_same_origins": 7
   },
   "backtest_mape_seasonal_naive": 0.0878,
   "trend_per_month": 2.013,
-  "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 residual SD"
+  "method": "OLS on linear trend plus one annual harmonic; 80% band = +/-1.28 x the larger of the in-sample residual SD and the one-month-ahead RMSE"
  },
  "denial_model": {
   "train_rows": 110817,
