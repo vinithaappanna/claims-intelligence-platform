@@ -238,7 +238,7 @@ function renderModels(){
   document.getElementById('t_flag').innerHTML=`<table><tr><th>Group</th><th>Held-out claims</th><th>Flagged</th><th>Flag rate</th><th>Ratio to overall</th><th>Precision of flags (95% interval)</th></tr>${fr('Plan',RF.plan)}${fr('Age band',RF.age_band)}</table>`;
   const dr=D.denial_model.drift;
   document.getElementById('drift_note').textContent=dr.note;
-  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
+  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
 }
 
 function renderQuality(){

@@ -17,45 +17,63 @@ PSI_WATCH, PSI_ACT = 0.10, 0.25   # rule-of-thumb cut-offs
 _EPS = 1e-4
 
 
-def psi_numeric(train: pd.Series, test: pd.Series, bins: int = 10) -> float:
-    """PSI with bin edges from the training quantiles. Constant or empty inputs give 0.0."""
-    tr, te = train.dropna().to_numpy(float), test.dropna().to_numpy(float)
-    if len(tr) == 0 or len(te) == 0:
-        return 0.0
-    q = np.unique(np.quantile(tr, np.linspace(0, 1, bins + 1)))
-    edges = np.concatenate([[-np.inf], q[1:-1], [np.inf]])   # interior training quantiles; constant input gives one bin
-    a = np.histogram(tr, edges)[0] / len(tr)
-    b = np.histogram(te, edges)[0] / len(te)
-    a, b = np.clip(a, _EPS, None), np.clip(b, _EPS, None)
+def _psi(a, b) -> float:
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    a = np.clip(a / a.sum(), _EPS, None)
+    b = np.clip(b / b.sum(), _EPS, None)
     return float(np.sum((b - a) * np.log(b / a)))
 
 
-def psi_categorical(train: pd.Series, test: pd.Series) -> float:
-    cats = sorted(set(train.dropna().astype(str)) | set(test.dropna().astype(str)))
-    if not len(train.dropna()) or not len(test.dropna()):
-        return 0.0
-    a = train.astype(str).value_counts(normalize=True).reindex(cats, fill_value=0).to_numpy()
-    b = test.astype(str).value_counts(normalize=True).reindex(cats, fill_value=0).to_numpy()
-    a, b = np.clip(a, _EPS, None), np.clip(b, _EPS, None)
-    return float(np.sum((b - a) * np.log(b / a)))
+def psi_numeric(train: pd.Series, test: pd.Series, bins: int = 10) -> float | None:
+    """Training quantile bins with a separate bucket for missing or non-finite values."""
+    if train.empty or test.empty:
+        return None
+    tr, te = (s.to_numpy(dtype=float, na_value=np.nan) for s in (train, test))
+    tr_ok, te_ok = tr[np.isfinite(tr)], te[np.isfinite(te)]
+
+    if not len(tr_ok):
+        return _psi([0, len(tr)], [len(te_ok), len(te) - len(te_ok)])
+    q = np.unique(np.quantile(tr_ok, np.linspace(0, 1, bins + 1)))
+    if len(q) == 1:
+        # A single catch-all bin would miss a move away from the training value.
+        def counts(x):
+            return [np.count_nonzero(x < q[0]), np.count_nonzero(x == q[0]), np.count_nonzero(x > q[0])]
+    else:
+        edges = np.concatenate([[-np.inf], q[1:-1], [np.inf]])
+
+        def counts(x):
+            return np.histogram(x, edges)[0].tolist()
+
+    return _psi(counts(tr_ok) + [len(tr) - len(tr_ok)], counts(te_ok) + [len(te) - len(te_ok)])
 
 
-def status(psi: float) -> str:
+def psi_categorical(train: pd.Series, test: pd.Series) -> float | None:
+    if train.empty or test.empty:
+        return None
+    a, b = (s.dropna().astype(str).value_counts() for s in (train, test))
+    cats = sorted(set(a.index) | set(b.index))
+    # A missing value is distinct from strings such as "None" or "nan".
+    return _psi(a.reindex(cats, fill_value=0).tolist() + [int(train.isna().sum())],
+                b.reindex(cats, fill_value=0).tolist() + [int(test.isna().sum())])
+
+
+def status(psi: float | None) -> str:
+    if psi is None:
+        return "unavailable"
     return "act" if psi >= PSI_ACT else "watch" if psi >= PSI_WATCH else "stable"
 
 
 def drift_table(train: pd.DataFrame, test: pd.DataFrame, numeric: list[str], categorical: list[str],
                 labels: dict[str, str] | None = None) -> list[dict]:
-    """One row per feature, highest PSI first (ties by name for determinism)."""
+    """One row per feature, highest PSI first; unavailable comparisons last."""
     labels = labels or {}
     rows = []
-    for c in numeric:
-        v = psi_numeric(train[c], test[c])
-        rows.append({"feature": labels.get(c, c), "kind": "numeric", "psi": round(v, 4), "status": status(v)})
-    for c in categorical:
-        v = psi_categorical(train[c], test[c])
-        rows.append({"feature": labels.get(c, c), "kind": "categorical", "psi": round(v, 4), "status": status(v)})
-    return sorted(rows, key=lambda r: (-r["psi"], r["feature"]))
+    for kind, columns, measure in (("numeric", numeric, psi_numeric), ("categorical", categorical, psi_categorical)):
+        for c in columns:
+            v = measure(train[c], test[c])
+            rows.append({"feature": labels.get(c, c), "kind": kind, "psi": None if v is None else round(v, 4),
+                         "status": status(v)})
+    return sorted(rows, key=lambda r: (r["psi"] is None, -(r["psi"] or 0), r["feature"]))
 
 
 def reason_codes(predict, frame: pd.DataFrame, reference: dict, columns: list[str],

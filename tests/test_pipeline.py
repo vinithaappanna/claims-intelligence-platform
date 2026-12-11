@@ -129,7 +129,7 @@ def test_psi_is_zero_for_identical_and_large_for_shifted():
     assert drift.psi_numeric(a, pd.Series(rng.normal(0, 1, 5000))) < 0.05
     assert drift.psi_numeric(a, pd.Series(rng.normal(1.5, 1, 5000))) > drift.PSI_ACT
     assert drift.psi_numeric(pd.Series([3.0] * 50), pd.Series([3.0] * 50)) == 0.0     # constant input
-    assert drift.psi_numeric(pd.Series([], dtype=float), a) == 0.0
+    assert drift.psi_numeric(pd.Series([], dtype=float), a) is None
     c1, c2 = pd.Series(["A"] * 80 + ["B"] * 20), pd.Series(["A"] * 40 + ["B"] * 60)
     assert drift.psi_categorical(c1, c1) == 0.0 and drift.psi_categorical(c1, c2) > drift.PSI_ACT
     assert [drift.status(x) for x in (0.05, 0.1, 0.3)] == ["stable", "watch", "act"]
@@ -163,3 +163,25 @@ def test_dashboard_labels_reason_codes_as_model_behavior_not_causes(built):
     import inspect
     src = inspect.getsource(dashboard)
     assert "not causes" in src and "rule of thumb" in src
+
+
+def test_psi_detects_constant_value_and_missingness_changes():
+    import pandas as pd
+    from claimsiq import drift
+
+    assert drift.psi_numeric(pd.Series([3.] * 20), pd.Series([4.] * 20)) > drift.PSI_ACT
+    assert drift.psi_numeric(pd.Series([3.] * 20), pd.Series([3.] * 10 + [None] * 10)) > drift.PSI_ACT
+    assert drift.psi_numeric(pd.Series([None] * 20, dtype=float), pd.Series([4.] * 20)) > drift.PSI_ACT
+    train = pd.Series(["nan", None] * 10)
+    assert drift.psi_categorical(train, train) == 0.0
+    assert drift.psi_categorical(train, pd.Series(["nan"] * 20)) > drift.PSI_ACT
+    assert drift.psi_categorical(pd.Series([None] * 20), pd.Series([None] * 20)) == 0.0
+
+
+def test_empty_drift_window_is_unavailable_not_stable():
+    import pandas as pd
+    from claimsiq import drift
+
+    frame = pd.DataFrame({"score": [1.], "plan": ["PPO"]})
+    rows = drift.drift_table(frame.iloc[:0], frame, ["score"], ["plan"])
+    assert [(r["psi"], r["status"]) for r in rows] == [(None, "unavailable")] * 2

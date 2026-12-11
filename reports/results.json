@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-10",
+ "generated_on": "2026-12-11",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -486,7 +486,7 @@
    ],
    "watch_at": 0.1,
    "act_at": 0.25,
-   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Drift in an input is a prompt to look, not proof the model is wrong. This synthetic generator applies no deliberate shift, so near-zero values are expected."
+   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Missing values have their own bucket; empty comparison windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
   }
  },
  "validation": {

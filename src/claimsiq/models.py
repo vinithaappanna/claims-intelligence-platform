@@ -131,7 +131,7 @@ def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) ->
     drift_rows = drift.drift_table(train, test, DENIAL_NUMERIC, DENIAL_CATEGORICAL, FEATURE_LABELS)
     metrics["drift"] = {"rows": drift_rows, "watch_at": drift.PSI_WATCH, "act_at": drift.PSI_ACT,
                         "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of "
-                                "thumb, not a standard. Drift in an input is a prompt to look, not proof the model is wrong. This synthetic generator applies no deliberate shift, so near-zero values are expected."}
+                                "thumb, not a standard. Missing values have their own bucket; empty comparison windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."}
     top = test.sort_values("p_denial", ascending=False).head(15)
     ref = {c: float(train[c].median()) for c in DENIAL_NUMERIC}
     ref.update({c: train[c].mode().iloc[0] for c in DENIAL_CATEGORICAL})
