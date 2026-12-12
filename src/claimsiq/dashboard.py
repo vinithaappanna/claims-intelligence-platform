@@ -237,8 +237,9 @@ function renderModels(){
   document.getElementById('flag_note').textContent=`Hypothetical review scenario: the top ${pct(RF.plan.review_frac,0)} of held-out claims by denial score are flagged (score cutoff ${RF.plan.threshold}). A ratio of 1.00x means the group is flagged at the overall rate. Groups can differ in true denial rate, so this shows where a cutoff lands. It is not a test of fairness.`;
   document.getElementById('t_flag').innerHTML=`<table><tr><th>Group</th><th>Held-out claims</th><th>Flagged</th><th>Flag rate</th><th>Ratio to overall</th><th>Precision of flags (95% interval)</th></tr>${fr('Plan',RF.plan)}${fr('Age band',RF.age_band)}</table>`;
   const dr=D.denial_model.drift;
-  document.getElementById('drift_note').textContent=dr.note;
-  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
+  document.getElementById('drift_note').textContent=`${dr.training_claims.toLocaleString()} training claims and ${dr.held_out_claims.toLocaleString()} held-out claims. ${dr.note}`;
+  const missing=v=>v==null?'n/a':pct(v,2);
+  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>Training missing</th><th>Held-out missing</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${missing(r.train_missing_share)}</td><td>${missing(r.held_out_missing_share)}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
 }
 
 function renderQuality(){

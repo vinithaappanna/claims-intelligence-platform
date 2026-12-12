@@ -66,13 +66,22 @@ def status(psi: float | None) -> str:
 def drift_table(train: pd.DataFrame, test: pd.DataFrame, numeric: list[str], categorical: list[str],
                 labels: dict[str, str] | None = None) -> list[dict]:
     """One row per feature, highest PSI first; unavailable comparisons last."""
+    def missing_share(series, kind):
+        if series.empty:
+            return None
+        mask = (~np.isfinite(series.to_numpy(dtype=float, na_value=np.nan))
+                if kind == "numeric" else series.isna())
+        return float(mask.mean())
+
     labels = labels or {}
     rows = []
     for kind, columns, measure in (("numeric", numeric, psi_numeric), ("categorical", categorical, psi_categorical)):
         for c in columns:
             v = measure(train[c], test[c])
             rows.append({"feature": labels.get(c, c), "kind": kind, "psi": None if v is None else round(v, 4),
-                         "status": status(v)})
+                         "status": status(v),
+                         "train_missing_share": missing_share(train[c], kind),
+                         "held_out_missing_share": missing_share(test[c], kind)})
     return sorted(rows, key=lambda r: (r["psi"] is None, -(r["psi"] or 0), r["feature"]))
 
 

@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-11",
+ "generated_on": "2026-12-12",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -415,78 +415,104 @@
      "feature": "Provider denial history",
      "kind": "numeric",
      "psi": 0.0587,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Billed amount (log)",
      "kind": "numeric",
      "psi": 0.0137,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Member age",
      "kind": "numeric",
      "psi": 0.0009,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Chronic conditions",
      "kind": "numeric",
      "psi": 0.0003,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Service category",
      "kind": "categorical",
      "psi": 0.0003,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Plan",
      "kind": "categorical",
      "psi": 0.0002,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Provider specialty",
      "kind": "categorical",
      "psi": 0.0002,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Days to submit",
      "kind": "numeric",
      "psi": 0.0001,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "In network",
      "kind": "numeric",
      "psi": 0.0,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Possible resubmission",
      "kind": "numeric",
      "psi": 0.0,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Prior auth obtained",
      "kind": "numeric",
      "psi": 0.0,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     },
     {
      "feature": "Prior auth required",
      "kind": "numeric",
      "psi": 0.0,
-     "status": "stable"
+     "status": "stable",
+     "train_missing_share": 0.0,
+     "held_out_missing_share": 0.0
     }
    ],
+   "training_claims": 110817,
+   "held_out_claims": 22605,
    "watch_at": 0.1,
    "act_at": 0.25,
-   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Missing values have their own bucket; empty comparison windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
+   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Missing values (including non-finite numeric values) are counted separately in each window. Empty windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
   }
  },
  "validation": {

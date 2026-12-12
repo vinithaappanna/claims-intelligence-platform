@@ -153,6 +153,8 @@ def test_pipeline_reports_drift_and_reason_codes_with_caveats(built):
     dr = r["denial_model"]["drift"]
     assert dr["rows"] and all(x["psi"] >= 0 for x in dr["rows"]) and "rule of thumb" in dr["note"]
     assert [x["psi"] for x in dr["rows"]] == sorted((x["psi"] for x in dr["rows"]), reverse=True)
+    assert dr["training_claims"] > 0 and dr["held_out_claims"] > 0
+    assert all(0 <= x[key] <= 1 for x in dr["rows"] for key in ("train_missing_share", "held_out_missing_share"))
     w = r["denial_worklist"]
     assert len(w) == 15 and all(isinstance(x["reasons"], list) and len(x["reasons"]) <= 3 for x in w)
     assert any(x["reasons"] for x in w)
@@ -184,4 +186,16 @@ def test_empty_drift_window_is_unavailable_not_stable():
 
     frame = pd.DataFrame({"score": [1.], "plan": ["PPO"]})
     rows = drift.drift_table(frame.iloc[:0], frame, ["score"], ["plan"])
-    assert [(r["psi"], r["status"]) for r in rows] == [(None, "unavailable")] * 2
+    assert [(r["psi"], r["status"], r["train_missing_share"], r["held_out_missing_share"])
+            for r in rows] == [(None, "unavailable", None, 0.0)] * 2
+
+
+def test_drift_reports_missing_shares_using_all_rows_in_each_window():
+    import pandas as pd
+    from claimsiq import drift
+
+    train = pd.DataFrame({"age": [1., float("inf"), None, 2.], "plan": ["PPO", "nan", None, "HMO"]})
+    holdout = pd.DataFrame({"age": [3., 4.], "plan": [None, "PPO"]})
+    rows = {r["feature"]: r for r in drift.drift_table(train, holdout, ["age"], ["plan"])}
+    assert rows["age"]["train_missing_share"] == 0.5 and rows["age"]["held_out_missing_share"] == 0
+    assert rows["plan"]["train_missing_share"] == 0.25 and rows["plan"]["held_out_missing_share"] == 0.5
