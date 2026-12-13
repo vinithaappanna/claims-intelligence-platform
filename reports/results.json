@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-12",
+ "generated_on": "2026-12-13",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -813,15 +813,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 76.4
+     "risk_drop_pp": 76.4,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 1.9
+     "risk_drop_pp": 1.9,
+     "input_value": 32,
+     "training_reference": 10.0
     },
     {
      "feature": "Member age",
-     "risk_drop_pp": 0.7
+     "risk_drop_pp": 0.7,
+     "input_value": 21,
+     "training_reference": 48.0
     }
    ]
   },
@@ -837,11 +843,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.9
+     "risk_drop_pp": 84.9,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 9.6
+     "risk_drop_pp": 9.6,
+     "input_value": 40,
+     "training_reference": 10.0
     }
    ]
   },
@@ -857,11 +867,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 83.9
+     "risk_drop_pp": 83.9,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 9.6
+     "risk_drop_pp": 9.6,
+     "input_value": 46,
+     "training_reference": 10.0
     }
    ]
   },
@@ -877,15 +891,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.8
+     "risk_drop_pp": 84.8,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 1.8
+     "risk_drop_pp": 1.8,
+     "input_value": 40,
+     "training_reference": 10.0
     },
     {
      "feature": "Member age",
-     "risk_drop_pp": 1.6
+     "risk_drop_pp": 1.6,
+     "input_value": 23,
+     "training_reference": 48.0
     }
    ]
   },
@@ -901,11 +921,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 83.9
+     "risk_drop_pp": 83.9,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 9.6
+     "risk_drop_pp": 9.6,
+     "input_value": 53,
+     "training_reference": 10.0
     }
    ]
   },
@@ -921,11 +945,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.6
+     "risk_drop_pp": 84.6,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 6.0
+     "risk_drop_pp": 6.0,
+     "input_value": 40,
+     "training_reference": 10.0
     }
    ]
   },
@@ -941,11 +969,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 72.4
+     "risk_drop_pp": 72.4,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 6.0
+     "risk_drop_pp": 6.0,
+     "input_value": 46,
+     "training_reference": 10.0
     }
    ]
   },
@@ -961,11 +993,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 85.2
+     "risk_drop_pp": 85.2,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 6.0
+     "risk_drop_pp": 6.0,
+     "input_value": 37,
+     "training_reference": 10.0
     }
    ]
   },
@@ -981,15 +1017,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 75.3
+     "risk_drop_pp": 75.3,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Member age",
-     "risk_drop_pp": 7.5
+     "risk_drop_pp": 7.5,
+     "input_value": 19,
+     "training_reference": 48.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 0.6
+     "risk_drop_pp": 0.6,
+     "input_value": 31,
+     "training_reference": 10.0
     }
    ]
   },
@@ -1005,11 +1047,15 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.0
+     "risk_drop_pp": 84.0,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Member age",
-     "risk_drop_pp": 7.5
+     "risk_drop_pp": 7.5,
+     "input_value": 24,
+     "training_reference": 48.0
     }
    ]
   },
@@ -1025,15 +1071,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.2
+     "risk_drop_pp": 84.2,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 5.8
+     "risk_drop_pp": 5.8,
+     "input_value": 36,
+     "training_reference": 10.0
     },
     {
      "feature": "Plan",
-     "risk_drop_pp": 2.6
+     "risk_drop_pp": 2.6,
+     "input_value": "EPO",
+     "training_reference": "PPO"
     }
    ]
   },
@@ -1049,15 +1101,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 73.2
+     "risk_drop_pp": 73.2,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 5.8
+     "risk_drop_pp": 5.8,
+     "input_value": 43,
+     "training_reference": 10.0
     },
     {
      "feature": "Plan",
-     "risk_drop_pp": 2.6
+     "risk_drop_pp": 2.6,
+     "input_value": "EPO",
+     "training_reference": "PPO"
     }
    ]
   },
@@ -1073,15 +1131,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.2
+     "risk_drop_pp": 84.2,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 15.3
+     "risk_drop_pp": 15.3,
+     "input_value": 38,
+     "training_reference": 10.0
     },
     {
      "feature": "Plan",
-     "risk_drop_pp": 2.6
+     "risk_drop_pp": 2.6,
+     "input_value": "EPO",
+     "training_reference": "PPO"
     }
    ]
   },
@@ -1097,15 +1161,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 84.2
+     "risk_drop_pp": 84.2,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 14.3
+     "risk_drop_pp": 14.3,
+     "input_value": 42,
+     "training_reference": 10.0
     },
     {
      "feature": "Plan",
-     "risk_drop_pp": 2.6
+     "risk_drop_pp": 2.6,
+     "input_value": "HMO",
+     "training_reference": "PPO"
     }
    ]
   },
@@ -1121,15 +1191,21 @@
    "reasons": [
     {
      "feature": "Possible resubmission",
-     "risk_drop_pp": 76.3
+     "risk_drop_pp": 76.3,
+     "input_value": 1,
+     "training_reference": 0.0
     },
     {
      "feature": "Days to submit",
-     "risk_drop_pp": 1.2
+     "risk_drop_pp": 1.2,
+     "input_value": 27,
+     "training_reference": 10.0
     },
     {
      "feature": "Member age",
-     "risk_drop_pp": 0.7
+     "risk_drop_pp": 0.7,
+     "input_value": 20,
+     "training_reference": 48.0
     }
    ]
   }

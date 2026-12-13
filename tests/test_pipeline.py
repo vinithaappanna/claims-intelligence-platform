@@ -143,6 +143,7 @@ def test_reason_codes_rank_inputs_by_risk_drop_and_skip_small_effects():
     fr = pd.DataFrame({"a": [1, 0, 1], "b": [1, 1, 0], "c": [1, 1, 1]})
     out = drift.reason_codes(predict, fr, {"a": 0, "b": 0, "c": 0}, ["a", "b", "c"], {"a": "A"})
     assert [r["feature"] for r in out[0]] == ["A", "b"] and out[0][0]["risk_drop_pp"] == 50.0
+    assert out[0][0] == {"feature": "A", "risk_drop_pp": 50.0, "input_value": 1, "training_reference": 0}
     assert [r["feature"] for r in out[1]] == ["b"]          # a is already at reference; c is under the 0.5pp floor
     assert [r["feature"] for r in out[2]] == ["A"]
     assert "c" not in {r["feature"] for rows in out for r in rows}
@@ -199,3 +200,17 @@ def test_drift_reports_missing_shares_using_all_rows_in_each_window():
     rows = {r["feature"]: r for r in drift.drift_table(train, holdout, ["age"], ["plan"])}
     assert rows["age"]["train_missing_share"] == 0.5 and rows["age"]["held_out_missing_share"] == 0
     assert rows["plan"]["train_missing_share"] == 0.25 and rows["plan"]["held_out_missing_share"] == 0.5
+
+
+def test_reason_codes_include_categorical_and_missing_reference_values():
+    import json
+    import numpy as np
+    import pandas as pd
+    from claimsiq import drift
+
+    frame = pd.DataFrame({"plan": ["PPO"], "lag": [np.nan]})
+    def predict(rows):
+        return 0.1 + 0.4 * rows["plan"].eq("PPO") + 0.2 * rows["lag"].isna()
+    reasons = drift.reason_codes(predict, frame, {"plan": "HMO", "lag": np.int64(5)}, ["plan", "lag"])[0]
+    assert [(r["input_value"], r["training_reference"]) for r in reasons] == [("PPO", "HMO"), (None, 5)]
+    json.dumps(reasons, allow_nan=False)

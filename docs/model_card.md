@@ -14,3 +14,5 @@
 
 
 **Input drift.** The Models tab compares training and held-out feature distributions with PSI. The tab shows the number of claims and share of missing values per window; numeric non-finite values count as missing. Missing values are a separate PSI bucket; a changed value after constant numeric training is measurable, and empty windows are unavailable rather than stable. The cutoffs are screening heuristics, not standards or evidence of model degradation. This is a one-time comparison on synthetic data, not production monitoring.
+
+**Worklist reasons.** The Denials tab shows the value used by the model and the training reference for each one-at-a-time substitution, with the score change in percentage points. These comparisons describe the fitted model, not a cause or a proposed claim change. Substituted values need not describe a valid claim.

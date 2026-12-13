@@ -99,9 +99,18 @@ def reason_codes(predict, frame: pd.DataFrame, reference: dict, columns: list[st
         alt = frame.copy()
         alt[c] = reference[c]
         drops[c] = base - np.asarray(predict(alt), dtype=float)
+    def display_value(value):
+        if pd.isna(value):
+            return None
+        if isinstance(value, np.generic):
+            value = value.item()
+        return None if isinstance(value, float) and not np.isfinite(value) else value
+
     out = []
     for i in range(len(frame)):
         ranked = sorted(((c, float(drops[c][i])) for c in columns), key=lambda kv: (-kv[1], kv[0]))
-        out.append([{"feature": labels.get(c, c), "risk_drop_pp": round(d * 100, 1)}
+        out.append([{"feature": labels.get(c, c), "risk_drop_pp": round(d * 100, 1),
+                     "input_value": display_value(frame[c].iloc[i]),
+                     "training_reference": display_value(reference[c])}
                     for c, d in ranked[:top] if d >= min_drop])
     return out
