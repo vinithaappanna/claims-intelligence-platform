@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-13",
+ "generated_on": "2026-12-14",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -802,13 +802,14 @@
  },
  "denial_worklist": [
   {
+   "rank": 1,
    "claim_id": "C0133589",
    "provider_id": "P0038",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "HDHP",
    "billed_amount": 782.0,
-   "p_denial": 0.883,
+   "p_denial": 0.882657,
    "is_denied": 1,
    "reasons": [
     {
@@ -832,13 +833,14 @@
    ]
   },
   {
+   "rank": 2,
    "claim_id": "C0132589",
    "provider_id": "P0038",
    "procedure_code": "99213",
    "category": "evaluation",
    "plan": "HDHP",
    "billed_amount": 248.0,
-   "p_denial": 0.882,
+   "p_denial": 0.881979,
    "is_denied": 1,
    "reasons": [
     {
@@ -856,37 +858,14 @@
    ]
   },
   {
-   "claim_id": "C0134018",
-   "provider_id": "P0039",
-   "procedure_code": "99213",
-   "category": "evaluation",
-   "plan": "PPO",
-   "billed_amount": 258.0,
-   "p_denial": 0.882,
-   "is_denied": 1,
-   "reasons": [
-    {
-     "feature": "Possible resubmission",
-     "risk_drop_pp": 83.9,
-     "input_value": 1,
-     "training_reference": 0.0
-    },
-    {
-     "feature": "Days to submit",
-     "risk_drop_pp": 9.6,
-     "input_value": 46,
-     "training_reference": 10.0
-    }
-   ]
-  },
-  {
+   "rank": 3,
    "claim_id": "C0133904",
    "provider_id": "P0196",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "EPO",
    "billed_amount": 383.0,
-   "p_denial": 0.882,
+   "p_denial": 0.881979,
    "is_denied": 1,
    "reasons": [
     {
@@ -910,13 +889,39 @@
    ]
   },
   {
+   "rank": 4,
+   "claim_id": "C0134018",
+   "provider_id": "P0039",
+   "procedure_code": "99213",
+   "category": "evaluation",
+   "plan": "PPO",
+   "billed_amount": 258.0,
+   "p_denial": 0.881979,
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 83.9,
+     "input_value": 1,
+     "training_reference": 0.0
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 9.6,
+     "input_value": 46,
+     "training_reference": 10.0
+    }
+   ]
+  },
+  {
+   "rank": 5,
    "claim_id": "C0132691",
    "provider_id": "P0143",
    "procedure_code": "93000",
    "category": "diagnostic",
    "plan": "HDHP",
    "billed_amount": 198.0,
-   "p_denial": 0.881,
+   "p_denial": 0.881314,
    "is_denied": 1,
    "reasons": [
     {
@@ -934,37 +939,14 @@
    ]
   },
   {
-   "claim_id": "C0133261",
-   "provider_id": "P0243",
-   "procedure_code": "99213",
-   "category": "evaluation",
-   "plan": "HDHP",
-   "billed_amount": 391.0,
-   "p_denial": 0.88,
-   "is_denied": 1,
-   "reasons": [
-    {
-     "feature": "Possible resubmission",
-     "risk_drop_pp": 84.6,
-     "input_value": 1,
-     "training_reference": 0.0
-    },
-    {
-     "feature": "Days to submit",
-     "risk_drop_pp": 6.0,
-     "input_value": 40,
-     "training_reference": 10.0
-    }
-   ]
-  },
-  {
+   "rank": 6,
    "claim_id": "C0132754",
    "provider_id": "P0272",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "HMO",
    "billed_amount": 851.0,
-   "p_denial": 0.88,
+   "p_denial": 0.879538,
    "is_denied": 1,
    "reasons": [
     {
@@ -982,13 +964,14 @@
    ]
   },
   {
+   "rank": 7,
    "claim_id": "C0133033",
    "provider_id": "P0293",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "PPO",
    "billed_amount": 666.0,
-   "p_denial": 0.88,
+   "p_denial": 0.879538,
    "is_denied": 1,
    "reasons": [
     {
@@ -1006,13 +989,39 @@
    ]
   },
   {
+   "rank": 8,
+   "claim_id": "C0133261",
+   "provider_id": "P0243",
+   "procedure_code": "99213",
+   "category": "evaluation",
+   "plan": "HDHP",
+   "billed_amount": 391.0,
+   "p_denial": 0.879538,
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.6,
+     "input_value": 1,
+     "training_reference": 0.0
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 6.0,
+     "input_value": 40,
+     "training_reference": 10.0
+    }
+   ]
+  },
+  {
+   "rank": 9,
    "claim_id": "C0133565",
    "provider_id": "P0008",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "PPO",
    "billed_amount": 757.0,
-   "p_denial": 0.879,
+   "p_denial": 0.878825,
    "is_denied": 1,
    "reasons": [
     {
@@ -1036,13 +1045,14 @@
    ]
   },
   {
+   "rank": 10,
    "claim_id": "C0133825",
    "provider_id": "P0198",
    "procedure_code": "74177",
    "category": "imaging",
    "plan": "HMO",
    "billed_amount": 4092.0,
-   "p_denial": 0.879,
+   "p_denial": 0.878825,
    "is_denied": 1,
    "reasons": [
     {
@@ -1060,43 +1070,14 @@
    ]
   },
   {
-   "claim_id": "C0133314",
-   "provider_id": "P0272",
-   "procedure_code": "99214",
-   "category": "evaluation",
-   "plan": "EPO",
-   "billed_amount": 557.0,
-   "p_denial": 0.877,
-   "is_denied": 1,
-   "reasons": [
-    {
-     "feature": "Possible resubmission",
-     "risk_drop_pp": 84.2,
-     "input_value": 1,
-     "training_reference": 0.0
-    },
-    {
-     "feature": "Days to submit",
-     "risk_drop_pp": 5.8,
-     "input_value": 36,
-     "training_reference": 10.0
-    },
-    {
-     "feature": "Plan",
-     "risk_drop_pp": 2.6,
-     "input_value": "EPO",
-     "training_reference": "PPO"
-    }
-   ]
-  },
-  {
+   "rank": 11,
    "claim_id": "C0132775",
    "provider_id": "P0303",
    "procedure_code": "99213",
    "category": "evaluation",
    "plan": "EPO",
    "billed_amount": 434.0,
-   "p_denial": 0.877,
+   "p_denial": 0.877153,
    "is_denied": 1,
    "reasons": [
     {
@@ -1120,13 +1101,45 @@
    ]
   },
   {
+   "rank": 12,
+   "claim_id": "C0133314",
+   "provider_id": "P0272",
+   "procedure_code": "99214",
+   "category": "evaluation",
+   "plan": "EPO",
+   "billed_amount": 557.0,
+   "p_denial": 0.877153,
+   "is_denied": 1,
+   "reasons": [
+    {
+     "feature": "Possible resubmission",
+     "risk_drop_pp": 84.2,
+     "input_value": 1,
+     "training_reference": 0.0
+    },
+    {
+     "feature": "Days to submit",
+     "risk_drop_pp": 5.8,
+     "input_value": 36,
+     "training_reference": 10.0
+    },
+    {
+     "feature": "Plan",
+     "risk_drop_pp": 2.6,
+     "input_value": "EPO",
+     "training_reference": "PPO"
+    }
+   ]
+  },
+  {
+   "rank": 13,
    "claim_id": "C0133918",
    "provider_id": "P0028",
    "procedure_code": "99213",
    "category": "evaluation",
    "plan": "EPO",
    "billed_amount": 262.0,
-   "p_denial": 0.877,
+   "p_denial": 0.877153,
    "is_denied": 1,
    "reasons": [
     {
@@ -1150,13 +1163,14 @@
    ]
   },
   {
+   "rank": 14,
    "claim_id": "C0132951",
    "provider_id": "P0104",
    "procedure_code": "93000",
    "category": "diagnostic",
    "plan": "HMO",
    "billed_amount": 173.0,
-   "p_denial": 0.876,
+   "p_denial": 0.876465,
    "is_denied": 1,
    "reasons": [
     {
@@ -1180,13 +1194,14 @@
    ]
   },
   {
+   "rank": 15,
    "claim_id": "C0132847",
    "provider_id": "P0285",
    "procedure_code": "99214",
    "category": "evaluation",
    "plan": "PPO",
    "billed_amount": 543.0,
-   "p_denial": 0.876,
+   "p_denial": 0.876329,
    "is_denied": 1,
    "reasons": [
     {

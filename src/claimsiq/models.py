@@ -72,6 +72,11 @@ def denial_features(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     return df
 
 
+def rank_denial_worklist(scored: pd.DataFrame, limit: int = 15) -> pd.DataFrame:
+    """Rank raw scores before display rounding; exact ties use claim ID."""
+    return scored.sort_values(["p_denial", "claim_id"], ascending=[False, True]).head(limit).copy()
+
+
 def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) -> dict:
     months = sorted(df["service_month"].unique())
     cutoff = months[-test_months]
@@ -132,7 +137,7 @@ def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) ->
     metrics["drift"] = {"rows": drift_rows, "training_claims": len(train), "held_out_claims": len(test), "watch_at": drift.PSI_WATCH, "act_at": drift.PSI_ACT,
                         "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of "
                                 "thumb, not a standard. Missing values (including non-finite numeric values) are counted separately in each window. Empty windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."}
-    top = test.sort_values("p_denial", ascending=False).head(15)
+    top = rank_denial_worklist(test)
     ref = {c: float(train[c].median()) for c in DENIAL_NUMERIC}
     ref.update({c: train[c].mode().iloc[0] for c in DENIAL_CATEGORICAL})
     cols_all = DENIAL_NUMERIC + DENIAL_CATEGORICAL
@@ -140,7 +145,8 @@ def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) ->
     reasons = drift.reason_codes(predict, top[cols_all].reset_index(drop=True), ref, cols_all, FEATURE_LABELS)
     worklist = (top
                 [["claim_id", "provider_id", "procedure_code", "category", "plan", "billed_amount", "p_denial", "is_denied"]]
-                .assign(p_denial=lambda d: d["p_denial"].round(3), billed_amount=lambda d: d["billed_amount"].round(0)))
+                .assign(p_denial=lambda d: d["p_denial"].round(6), billed_amount=lambda d: d["billed_amount"].round(0)))
+    worklist.insert(0, "rank", range(1, len(worklist) + 1))
     worklist = worklist.assign(reasons=pd.Series(reasons, index=worklist.index, dtype=object))
     return {"metrics": metrics, "worklist": worklist.to_dict("records"), "scored": test[["claim_id", "p_denial"]]}
 

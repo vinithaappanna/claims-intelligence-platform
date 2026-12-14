@@ -159,6 +159,7 @@ def test_pipeline_reports_drift_and_reason_codes_with_caveats(built):
     w = r["denial_worklist"]
     assert len(w) == 15 and all(isinstance(x["reasons"], list) and len(x["reasons"]) <= 3 for x in w)
     assert any(x["reasons"] for x in w)
+    assert [x["rank"] for x in w] == list(range(1, 16))
 
 
 def test_dashboard_labels_reason_codes_as_model_behavior_not_causes(built):
@@ -214,3 +215,14 @@ def test_reason_codes_include_categorical_and_missing_reference_values():
     reasons = drift.reason_codes(predict, frame, {"plan": "HMO", "lag": np.int64(5)}, ["plan", "lag"])[0]
     assert [(r["input_value"], r["training_reference"]) for r in reasons] == [("PPO", "HMO"), (None, 5)]
     json.dumps(reasons, allow_nan=False)
+
+
+def test_worklist_uses_unrounded_scores_and_deterministic_tie_break_at_cutoff():
+    import pandas as pd
+    from claimsiq.models import rank_denial_worklist
+
+    scored = pd.DataFrame({"claim_id": ["C", "B", "D", "A"],
+                           "p_denial": [0.881232, 0.881233, 0.881234, 0.881233]})
+    assert scored["p_denial"].round(4).nunique() == 1
+    for rows in (scored, scored.iloc[::-1]):
+        assert rank_denial_worklist(rows, limit=2)["claim_id"].tolist() == ["D", "A"]
