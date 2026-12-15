@@ -18,7 +18,7 @@ A mid-size plan (6,000 members, 320 providers, 22 months of claims) wants to kno
 |---|---|---|
 | Generate | Members with chronic conditions and persistent "frailty", providers (some upcode, some file late), claims with denial causes, duplicate resubmissions, and 6 types of injected raw defects | `src/claimsiq/generate.py` |
 | Ingest + ETL | Raw CSV to DuckDB; SQL staging, rejects table, `fact_claim`, dimensions, marts | `sql/`, `ingest.py` |
-| Data quality | Reject counts per rule (must equal the injected defects) plus 9 gates on the clean table | `quality.py` |
+| Data quality | Reject counts per rule (must equal the injected defects) plus 10 gates, including claim counts and cent totals reconciled by plan and service month against the monthly mart. Failed gates stop model training and dashboard generation | `quality.py` |
 | Data contracts | Column names, order, types, allowed values, keys and references on the raw files, checked before the ETL. Structural breaches always fail; the claims feed tolerates up to 2% bad rows (the deliberate corruption), dimensions tolerate none. Run `PYTHONPATH=src python -m claimsiq.contracts`; CI runs it and the pipeline stops on a breach. Shape only, not truth. | `contracts.py` |
 | Incremental loads | Applies claim feeds batch by batch against a ledger of row hashes: new, revised, unchanged, cross-batch conflict and in-batch duplicate rows are counted separately. Duplicate precedence is explicit: first row in file order inside a batch, first-loaded across feed batches, and only a correction batch may replace content. The demo splits the extract by submit month and compares canonical full-row raw text (SHA-256 over all columns, sorted by claim_id) three ways: incremental vs a full load, after replaying a batch, and after a synthetic late correction vs a full recomputation of the corrected inputs. Run `PYTHONPATH=src python -m claimsiq.incremental`; CI runs it. Scope: raw text only, not typed values, marts or models; the correction batch is synthetic and tests mechanics. | `incremental.py` |
 | Synthetic X12 837 ingest | Writes a simplified 837P-style file from 200 clean-looking raw claims (`docs/sample_837.txt`), parses it back with a strict parser and checks the round trip reproduces all 9 mapped fields. Structural faults (ISA/IEA, ST/SE count or control number mismatch, wrong transaction set) refuse the whole file; a bad claim loop (impossible date, negative amount, CLM/SV1 amount mismatch, unsupported place of service, malformed codes, duplicate segment) is rejected and counted while the rest load. Run `PYTHONPATH=src python -m claimsiq.x12`; CI runs it. Scope: a simplified subset, not validated against the implementation guide; paid, allowed and denial fields belong to an 835 remittance, which is not modelled; the round trip proves writer and parser agree, not that real payer files would parse. | `x12.py` |
@@ -46,7 +46,7 @@ flowchart LR
 | Measure | Result |
 |---|---|
 | Raw rows / clean rows / rejected | 134,226 / 133,422 / 804 (every injected defect caught, none missed or over-rejected) |
-| Quality gates | 9 of 9 pass |
+| Quality gates | 10 of 10 pass |
 | Denial model, ROC AUC (time split, tested on later months) | 0.768 vs 0.681 for a three-rule baseline |
 | Denial model, precision in riskiest 5% of claims | 52.9% (base rate 7.3%) |
 | High-cost member model, top-decile lift | 3.3x vs 3.2x for ranking by prior spend |

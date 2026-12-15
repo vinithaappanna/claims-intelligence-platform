@@ -95,7 +95,7 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card" style="grid-column:1/-1"><h3>Input drift, held-out months vs training months</h3><p class="n" id="drift_note"></p><div id="t_drift"></div></div></div></section>
 <section id="quality"><div class="kpis" id="dqkpis"></div><div class="grid">
   <div class="card"><h3>Rows rejected by rule</h3><p class="n">Defects injected into the raw extract on purpose; the pipeline must find every one.</p><div id="c_dq" class="chart"></div></div>
-  <div class="card"><h3>Quality gates on the clean fact table</h3><div id="gates"></div></div>
+  <div class="card"><h3>Quality gates</h3><p class="n" id="mart_note"></p><div id="gates"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Data contracts on the raw files (checked before the ETL)</h3><p class="n" id="contract_note"></p><div id="contracts"></div></div></div></section>
 <section id="recs"><div id="reclist"></div></section>
 <div class="foot" id="foot"></div>
@@ -252,6 +252,7 @@ function renderQuality(){
   const ct=D.contracts;
   document.getElementById('contract_note').textContent=ct.note+' Dimension tables allow no bad rows; the claims feed allows a small share because corrupted rows are rejected and counted by the ETL.';
   document.getElementById('contracts').innerHTML=ct.tables.map(t=>`<div class="gate"><span>${t.table}: ${t.rows.toLocaleString()} rows, ${t.bad_rows} breaching a column rule (${pct(t.bad_row_rate,2)}; allowed ${pct(t.allowed_bad_row_rate,2)})</span><span class="${t.passed?'ok':'bad'}">${t.passed?'PASS':'FAIL'}</span></div>`).join('');
+  document.getElementById('mart_note').textContent=`All plans: ${q.monthly_mart_mismatches.toLocaleString()} plan-month mismatches. The monthly mart checks member-months, claims, denials, and billed, allowed and paid totals against enrollment and clean claims.`;
   document.getElementById('gates').innerHTML=q.gates.map(g=>`<div class="gate"><span>${g.gate}</span><span class="${g.passed?'ok':'bad'}">${g.passed?'PASS':'FAIL'}</span></div>`).join('');
 }
 

@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-14",
+ "generated_on": "2026-12-15",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -66,6 +66,7 @@
     "billed_dollars": 44835.0
    }
   ],
+  "monthly_mart_mismatches": 0,
   "gates": [
    {
     "gate": "Row reconciliation: raw = clean + rejected",
@@ -100,7 +101,11 @@
     "passed": true
    },
    {
-    "gate": "Reject rate under 2%",
+    "gate": "Monthly mart matches enrollment and claims by plan and service month",
+    "passed": true
+   },
+   {
+    "gate": "Raw extract is nonempty and reject rate is under 2%",
     "passed": true
    }
   ],

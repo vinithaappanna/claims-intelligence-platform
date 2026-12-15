@@ -1,6 +1,6 @@
 """Data-quality report: what was rejected and why, plus reconciliation and a pass/fail gate list.
 
-Gates are checked on the clean fact table; reject counts come from the staging verdicts.
+Gates reconcile staging, the clean fact table, and the monthly dashboard mart.
 """
 from __future__ import annotations
 
@@ -19,6 +19,46 @@ RULE_DESCRIPTIONS = {
 }
 
 
+
+def monthly_mart_mismatch_count(con: duckdb.DuckDBPyConnection) -> int:
+    """Count plan-months where the mart grain, claim counts, or cent totals disagree."""
+    return con.execute("""
+        WITH enrolled AS (
+          SELECT month, plan, COUNT(*) AS member_months FROM member_months GROUP BY 1, 2
+        ), facts AS (
+          SELECT service_month AS month, plan, COUNT(*) AS claims, SUM(is_denied) AS denied_claims,
+                 ROUND(SUM(billed_amount), 2) AS billed, ROUND(SUM(allowed_amount), 2) AS allowed,
+                 ROUND(SUM(paid_amount), 2) AS paid
+          FROM fact_claim GROUP BY 1, 2
+        ), expected AS (
+          SELECT month, plan, enrolled.member_months, COALESCE(facts.claims, 0) AS claims,
+                 COALESCE(facts.denied_claims, 0) AS denied_claims, COALESCE(facts.billed, 0) AS billed,
+                 COALESCE(facts.allowed, 0) AS allowed, COALESCE(facts.paid, 0) AS paid
+          FROM enrolled FULL OUTER JOIN facts USING (month, plan)
+        ), actual AS (
+          SELECT month, plan, COUNT(*) AS row_count, MAX(member_months) AS member_months,
+                 MAX(claims) AS claims, MAX(denied_claims) AS denied_claims,
+                 ROUND(MAX(billed), 2) AS billed, ROUND(MAX(allowed), 2) AS allowed, ROUND(MAX(paid), 2) AS paid
+          FROM mart_monthly_plan GROUP BY 1, 2
+        )
+        SELECT COUNT(*) FROM expected e FULL OUTER JOIN actual a USING (month, plan)
+        WHERE a.row_count IS DISTINCT FROM 1 OR e.member_months IS NULL
+           OR e.member_months IS DISTINCT FROM a.member_months OR e.claims IS DISTINCT FROM a.claims
+           OR e.denied_claims IS DISTINCT FROM a.denied_claims OR e.billed IS DISTINCT FROM a.billed
+           OR e.allowed IS DISTINCT FROM a.allowed OR e.paid IS DISTINCT FROM a.paid
+    """).fetchone()[0]
+
+
+class QualityGateError(RuntimeError):
+    """Raised before model training and publication when a quality gate fails."""
+
+
+def enforce(report: dict) -> None:
+    failed = [g['gate'] for g in report['gates'] if not g['passed']]
+    if failed:
+        raise QualityGateError('Failed quality gates: ' + '; '.join(failed))
+
+
 def quality_report(con: duckdb.DuckDBPyConnection) -> dict:
     raw_rows = con.execute("SELECT COUNT(*) FROM raw_claims").fetchone()[0]
     clean_rows = con.execute("SELECT COUNT(*) FROM fact_claim").fetchone()[0]
@@ -31,6 +71,8 @@ def quality_report(con: duckdb.DuckDBPyConnection) -> dict:
     def scalar(sql: str) -> int:
         return int(con.execute(sql).fetchone()[0])
 
+    mismatch_count = monthly_mart_mismatch_count(con)
+    reject_rate = reject_rows / raw_rows if raw_rows else None
     gates = [
         ("Row reconciliation: raw = clean + rejected", raw_rows == clean_rows + reject_rows),
         ("No duplicate claim ids in fact_claim", scalar("SELECT COUNT(*) - COUNT(DISTINCT claim_id) FROM fact_claim") == 0),
@@ -41,9 +83,11 @@ def quality_report(con: duckdb.DuckDBPyConnection) -> dict:
         ("Every denied claim has a reason", scalar("SELECT COUNT(*) FROM fact_claim WHERE is_denied = 1 AND denial_reason IS NULL") == 0),
         ("Every claim maps to an enrolled member-month",
          scalar("SELECT COUNT(*) FROM fact_claim f LEFT JOIN member_months mm ON mm.member_id = f.member_id AND mm.month = f.service_month WHERE mm.member_id IS NULL") == 0),
-        ("Reject rate under 2%", reject_rows / raw_rows < 0.02),
+        ("Monthly mart matches enrollment and claims by plan and service month", mismatch_count == 0),
+        ("Raw extract is nonempty and reject rate is under 2%", reject_rate is not None and reject_rate < 0.02),
     ]
     return {"raw_rows": raw_rows, "clean_rows": clean_rows, "rejected_rows": reject_rows,
-            "reject_rate": round(reject_rows / raw_rows, 5), "rules": rules,
+            "reject_rate": round(reject_rate, 5) if reject_rate is not None else None, "rules": rules,
+            "monthly_mart_mismatches": mismatch_count,
             "gates": [{"gate": g, "passed": bool(ok)} for g, ok in gates],
             "all_passed": all(ok for _g, ok in gates)}

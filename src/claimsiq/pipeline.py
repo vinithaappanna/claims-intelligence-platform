@@ -34,7 +34,12 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
     end = last_month(cfg)
     as_of = (pd.Period(end, freq="M").end_time).strftime("%Y-%m-%d")
     con = ingest.run_etl(raw_dir, db_path, cfg.start_month, end, as_of)
-    dq = quality.quality_report(con)
+    try:
+        dq = quality.quality_report(con)
+        quality.enforce(dq)
+    except Exception:
+        con.close()
+        raise
     dq["injected_defects"] = data["defects"]
 
     dfeat = models.denial_features(con)
