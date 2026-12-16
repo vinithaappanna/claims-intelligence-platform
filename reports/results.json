@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-15",
+ "generated_on": "2026-12-16",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -279,6 +279,26 @@
     "pmpm": 223.47,
     "low": 201.77,
     "high": 245.17
+   }
+  ],
+  "backtest": [
+   {
+    "month": "2026-08",
+    "actual": 156.04,
+    "model": 178.99,
+    "seasonal_naive": 143.69
+   },
+   {
+    "month": "2026-09",
+    "actual": 168.22,
+    "model": 188.06,
+    "seasonal_naive": 154.19
+   },
+   {
+    "month": "2026-10",
+    "actual": 192.08,
+    "model": 200.38,
+    "seasonal_naive": 172.69
    }
   ],
   "backtest_mape": 0.1027,

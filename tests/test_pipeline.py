@@ -226,3 +226,37 @@ def test_worklist_uses_unrounded_scores_and_deterministic_tie_break_at_cutoff():
     assert scored["p_denial"].round(4).nunique() == 1
     for rows in (scored, scored.iloc[::-1]):
         assert rank_denial_worklist(rows, limit=2)["claim_id"].tolist() == ["D", "A"]
+
+
+def test_forecast_holdout_rows_match_actual_and_previous_year_pmpm(built):
+    import pytest
+    from datetime import date
+
+    f = built[0]['forecast']
+    by_month = {r['month']: r['pmpm'] for r in f['history']}
+    heldout = f['backtest']
+    assert [r['month'] for r in heldout] == list(by_month)[-f['backtest_months']:]
+    for row in heldout:
+        month = date.fromisoformat(row['month'] + '-01')
+        prior = month.replace(year=month.year - 1).strftime('%Y-%m')
+        assert row['actual'] == by_month[row['month']]
+        assert row['seasonal_naive'] == by_month[prior]
+    for estimate, mape in [('model', 'backtest_mape'), ('seasonal_naive', 'backtest_mape_seasonal_naive')]:
+        from_rows = sum(abs(r[estimate] - r['actual']) / r['actual'] for r in heldout) / len(heldout)
+        assert from_rows == pytest.approx(f[mape], abs=0.0002)  # published dollar values are rounded
+
+
+def test_forecast_uses_a_calendar_year_not_twelve_rows_for_baseline():
+    import duckdb
+    from claimsiq.models import forecast_pmpm
+
+    with duckdb.connect() as con:
+        con.execute("""
+            CREATE TABLE mart_monthly_plan AS
+            SELECT m AS month, 100 AS member_months, 10000 + 100 * date_part('month', m) AS paid
+            FROM generate_series(DATE '2025-01-01', DATE '2026-06-01', INTERVAL 1 MONTH) t(m)
+            WHERE m != DATE '2025-05-01'
+        """)
+        f = forecast_pmpm(con)
+    assert [r['seasonal_naive'] for r in f['backtest']] == [104.0, None, 106.0]
+    assert f['backtest_mape_seasonal_naive'] is None

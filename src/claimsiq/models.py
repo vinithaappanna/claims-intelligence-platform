@@ -247,14 +247,25 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
     pred_bt = design(t[cut:], mo[cut:]) @ beta_bt
     mape = float(np.mean(np.abs((y[cut:] - pred_bt) / y[cut:])))
     # seasonal-naive baseline: predict each held-out month with the same month a year earlier
-    snaive_mape = (float(np.mean(np.abs((y[cut:] - y[cut - 12:len(y) - 12]) / y[cut:]))) if cut >= 12 else None)
+    history_by_month = dict(zip(months.dt.to_period("M"), y))
+    heldout_baseline = [history_by_month.get(m - 12) for m in months.iloc[cut:].dt.to_period("M")]
+    snaive_mape = (float(np.mean(np.abs((y[cut:] - heldout_baseline) / y[cut:])))
+                  if all(v is not None for v in heldout_baseline) else None)
+    backtest = [{"month": m.strftime("%Y-%m"), "actual": round(float(actual), 2),
+                 "model": round(float(pred), 2),
+                 "seasonal_naive": round(float(base), 2) if base is not None else None}
+                for m, actual, pred, base in zip(months.iloc[cut:], y[cut:], pred_bt, heldout_baseline)]
     # rolling-origin check, one month ahead: refit at every origin with at least a year of history
     roll_m, roll_s, inside, roll_err = [], [], [], []
     for c in range(12, len(y)):
+        target_month = months.iloc[c].to_period("M")
+        base = history_by_month.get(target_month - 12)
+        if base is None or months.iloc[c - 1].to_period("M") != target_month - 1:
+            continue
         b_, *_ = np.linalg.lstsq(design(t[:c], mo[:c]), y[:c], rcond=None)
         pred_c = float((design(t[c:c + 1], mo[c:c + 1]) @ b_)[0])
         roll_m.append(abs(y[c] - pred_c) / y[c])
-        roll_s.append(abs(y[c] - y[c - 12]) / y[c])
+        roll_s.append(abs(y[c] - base) / y[c])
         # does the next month land inside the 80% band the model would have published at this origin?
         sd_c = float((y[:c] - design(t[:c], mo[:c]) @ b_).std(ddof=4))
         inside.append(abs(y[c] - pred_c) <= 1.28 * sd_c)
@@ -281,7 +292,7 @@ def forecast_pmpm(con: duckdb.DuckDBPyConnection, horizon: int = 3, holdout: int
     return {"history": [{"month": m.strftime("%Y-%m"), "pmpm": round(float(v), 2)} for m, v in zip(months, y)],
             "forecast": [{"month": m.strftime("%Y-%m"), "pmpm": round(float(v), 2), "low": round(float(v - 1.28 * sd), 2),
                           "high": round(float(v + 1.28 * sd), 2)} for m, v in zip(f_months, f_pred)],
-            "backtest_mape": round(mape, 4), "backtest_months": holdout,
+            "backtest": backtest, "backtest_mape": round(mape, 4), "backtest_months": holdout,
             "rolling_origin_1m": rolling,
             "backtest_mape_seasonal_naive": None if snaive_mape is None else round(snaive_mape, 4),
             "trend_per_month": round(float(beta[1]), 3),
