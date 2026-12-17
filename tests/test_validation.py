@@ -169,3 +169,27 @@ def test_published_band_uses_the_larger_of_in_sample_sd_and_one_step_rmse():
     half = (f["forecast"][0]["high"] - f["forecast"][0]["low"]) / 2
     assert abs(half - 1.28 * ro["band_sd_published"]) < 0.02                       # the drawn band matches the stated SD
     assert 0 <= ro["widened_band_inside_same_origins"] <= ro["origins"]
+
+
+def test_review_capture_reports_denials_and_discloses_cutoff_ties():
+    df = pd.DataFrame({"g": ["A", "A", "A", "B", "B", "A", "C", "C"],
+                       "is_denied": [1, 0, 1, 1, 0, 1, 0, 0],
+                       "p_denial": [.9, .8, .8, .8, .1, .2, .1, .1]})
+    data = v.review_flag_diagnostic(df, "g", review_frac=.25, min_claims=2)
+    assert data["flagged"] == 2 and data["cutoff_ties_excluded"] == 2
+    a, b, c = data["groups"]
+    assert (a["flagged_denials"], a["denials"], a["precision"], a["denial_capture_rate"]) == (1, 3, .5, .3333)
+    assert (b["flagged_denials"], b["denials"], b["denial_capture_rate"], b["precision"]) == (0, 1, 0, None)
+    assert c["denial_capture_rate"] is None  # no actual denials
+    small = v.review_flag_diagnostic(df, "g", review_frac=.25, min_claims=5)
+    assert all(r["denial_capture_rate"] is None for r in small["groups"])
+
+
+def test_review_capture_reconciles_across_groupings_and_is_on_models_tab(built):
+    from claimsiq import dashboard
+    results = built[0]
+    groups = results["validation"]["review_flags"]
+    counts = lambda group: tuple(sum(r[key] for r in group["groups"]) for key in ("denials", "flagged_denials"))
+    assert counts(groups["plan"]) == counts(groups["age_band"])
+    assert counts(groups["plan"])[0] > counts(groups["plan"])[1] > 0
+    assert "Denials captured (flagged / actual)" in dashboard.render(results)

@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-16",
+ "generated_on": "2026-12-17",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -682,6 +682,7 @@
    "plan": {
     "review_frac": 0.1,
     "threshold": 0.1251,
+    "cutoff_ties_excluded": 55,
     "flagged": 2260,
     "groups": [
      {
@@ -691,6 +692,9 @@
       "share_of_flagged": 0.1363,
       "flag_rate": 0.0902,
       "flag_rate_ratio": 0.902,
+      "denials": 237,
+      "flagged_denials": 118,
+      "denial_capture_rate": 0.4979,
       "precision": 0.3831,
       "precision_ci": [
        0.3306,
@@ -705,6 +709,9 @@
       "share_of_flagged": 0.269,
       "flag_rate": 0.1031,
       "flag_rate_ratio": 1.031,
+      "denials": 437,
+      "flagged_denials": 191,
+      "denial_capture_rate": 0.4371,
       "precision": 0.3141,
       "precision_ci": [
        0.2785,
@@ -719,6 +726,9 @@
       "share_of_flagged": 0.1765,
       "flag_rate": 0.0834,
       "flag_rate_ratio": 0.834,
+      "denials": 316,
+      "flagged_denials": 140,
+      "denial_capture_rate": 0.443,
       "precision": 0.3509,
       "precision_ci": [
        0.3057,
@@ -733,6 +743,9 @@
       "share_of_flagged": 0.4181,
       "flag_rate": 0.111,
       "flag_rate_ratio": 1.111,
+      "denials": 661,
+      "flagged_denials": 301,
+      "denial_capture_rate": 0.4554,
       "precision": 0.3185,
       "precision_ci": [
        0.2896,
@@ -745,6 +758,7 @@
    "age_band": {
     "review_frac": 0.1,
     "threshold": 0.1251,
+    "cutoff_ties_excluded": 55,
     "flagged": 2260,
     "groups": [
      {
@@ -754,6 +768,9 @@
       "share_of_flagged": 0.0239,
       "flag_rate": 0.0754,
       "flag_rate_ratio": 0.754,
+      "denials": 70,
+      "flagged_denials": 26,
+      "denial_capture_rate": 0.3714,
       "precision": 0.4815,
       "precision_ci": [
        0.3539,
@@ -768,6 +785,9 @@
       "share_of_flagged": 0.2261,
       "flag_rate": 0.0989,
       "flag_rate_ratio": 0.99,
+      "denials": 384,
+      "flagged_denials": 188,
+      "denial_capture_rate": 0.4896,
       "precision": 0.3679,
       "precision_ci": [
        0.3272,
@@ -782,6 +802,9 @@
       "share_of_flagged": 0.2779,
       "flag_rate": 0.1005,
       "flag_rate_ratio": 1.006,
+      "denials": 443,
+      "flagged_denials": 214,
+      "denial_capture_rate": 0.4831,
       "precision": 0.3408,
       "precision_ci": [
        0.3048,
@@ -796,6 +819,9 @@
       "share_of_flagged": 0.2398,
       "flag_rate": 0.108,
       "flag_rate_ratio": 1.08,
+      "denials": 342,
+      "flagged_denials": 148,
+      "denial_capture_rate": 0.4327,
       "precision": 0.2731,
       "precision_ci": [
        0.2372,
@@ -810,6 +836,9 @@
       "share_of_flagged": 0.2323,
       "flag_rate": 0.0962,
       "flag_rate_ratio": 0.962,
+      "denials": 412,
+      "flagged_denials": 174,
+      "denial_capture_rate": 0.4223,
       "precision": 0.3314,
       "precision_ci": [
        0.2925,
