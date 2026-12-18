@@ -95,7 +95,9 @@ def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float 
     is flagged (a hypothetical review scenario), then each group reports its share of flagged
     claims, its flag rate, precision among its flagged claims, and what share
     of its actual denials the flagging budget captures. Exact score ties keep
-    input row order, and the diagnostic reports ties left outside the budget.
+    input row order. The diagnostic reports ties left outside the budget and exact
+    retrospective bounds on denials captured if only the cutoff tie choice changes.
+    The bounds use observed outcomes; they are not an interval for future performance.
 
     `flag_rate_ratio` is the group's flag rate divided by the overall flag rate: 1.0 means the
     group is flagged at the overall rate. It is a diagnostic of where a score threshold lands, not a
@@ -109,13 +111,22 @@ def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float 
     n = len(df)
     if n == 0:
         return {"review_frac": review_frac, "threshold": None, "cutoff_ties_excluded": 0,
-                "flagged": 0, "groups": []}
+                "flagged": 0, "denials": 0, "flagged_denials": 0,
+                "cutoff_denials_range": None, "groups": []}
     k = max(1, int(n * review_frac))
     scores = df[p_col].to_numpy()
     order = np.argsort(-scores, kind="stable")
     cutoff = float(scores[order[k - 1]])
     flag = np.zeros(n, dtype=bool)
     flag[order[:k]] = True
+    tied = scores == cutoff
+    labels = df[y_col].to_numpy(dtype=bool)
+    tied_total = int(tied.sum())
+    tied_slots = int((tied & flag).sum())
+    tied_denials = int((tied & labels).sum())
+    denials_above = int(((scores > cutoff) & labels).sum())
+    tie_range = ([denials_above + max(0, tied_slots - (tied_total - tied_denials)),
+                  denials_above + min(tied_slots, tied_denials)] if tied_slots < tied_total else None)
     work = df.assign(_flag=flag)
     overall_rate = k / n
     groups = []
@@ -134,8 +145,9 @@ def review_flag_diagnostic(df: pd.DataFrame, group_col: str, review_frac: float 
                        "precision_ci": wilson_interval(flagged_denials, f) if f and enough_claims else None,
                        "low_volume": not enough_claims})
     return {"review_frac": review_frac, "threshold": round(cutoff, 4),
-            "cutoff_ties_excluded": int(np.count_nonzero((scores == cutoff) & ~flag)),
-            "flagged": k, "groups": groups}
+            "cutoff_ties_excluded": tied_total - tied_slots,
+            "flagged": k, "denials": int(labels.sum()), "flagged_denials": int(labels[flag].sum()),
+            "cutoff_denials_range": tie_range, "groups": groups}
 
 
 def build(denial_df: pd.DataFrame, denial_scored: pd.DataFrame, high_eval: dict, n_boot: int = 200) -> dict:

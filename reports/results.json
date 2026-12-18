@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-17",
+ "generated_on": "2026-12-18",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -684,6 +684,12 @@
     "threshold": 0.1251,
     "cutoff_ties_excluded": 55,
     "flagged": 2260,
+    "denials": 1651,
+    "flagged_denials": 750,
+    "cutoff_denials_range": [
+     750,
+     758
+    ],
     "groups": [
      {
       "group": "EPO",
@@ -760,6 +766,12 @@
     "threshold": 0.1251,
     "cutoff_ties_excluded": 55,
     "flagged": 2260,
+    "denials": 1651,
+    "flagged_denials": 750,
+    "cutoff_denials_range": [
+     750,
+     758
+    ],
     "groups": [
      {
       "group": "0-17",

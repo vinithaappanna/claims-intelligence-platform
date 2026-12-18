@@ -193,3 +193,24 @@ def test_review_capture_reconciles_across_groupings_and_is_on_models_tab(built):
     assert counts(groups["plan"]) == counts(groups["age_band"])
     assert counts(groups["plan"])[0] > counts(groups["plan"])[1] > 0
     assert "Denials captured (flagged / actual)" in dashboard.render(results)
+
+
+def test_cutoff_denial_bounds_match_every_possible_selection_of_tied_slots():
+    from itertools import combinations
+
+    df = pd.DataFrame({"g": ["x"] * 8, "is_denied": [1, 0, 1, 0, 1, 1, 0, 1],
+                       "p_denial": [.92, .9, .8, .8, .8, .8, .8, .1]})
+    for slots in range(1, 5):
+        out = v.review_flag_diagnostic(df, "g", review_frac=(2 + slots) / 8)
+        possible = [1 + sum(df.loc[list(rows), "is_denied"]) for rows in combinations(range(2, 7), slots)]
+        assert out["cutoff_denials_range"] == [min(possible), max(possible)]
+        assert out["denials"] == 5 and out["flagged_denials"] in possible
+        assert out["cutoff_ties_excluded"] == 5 - slots
+    assert v.review_flag_diagnostic(df, "g", review_frac=7 / 8)["cutoff_denials_range"] is None
+    assert v.review_flag_diagnostic(df.iloc[:0], "g")["cutoff_denials_range"] is None
+
+
+def test_cutoff_denial_bounds_can_be_equal_even_with_excluded_ties():
+    df = pd.DataFrame({"g": ["x"] * 4, "is_denied": [0, 1, 1, 0], "p_denial": [.9, .8, .8, .1]})
+    out = v.review_flag_diagnostic(df, "g", review_frac=.5)
+    assert out["cutoff_ties_excluded"] == 1 and out["cutoff_denials_range"] == [1, 1]
