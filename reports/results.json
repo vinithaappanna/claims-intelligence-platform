@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-18",
+ "generated_on": "2026-12-19",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -596,37 +596,49 @@
     {
      "group": "EPO",
      "claims": 3414,
+     "denials": 237,
+     "non_denials": 3177,
      "actual_rate": 0.0694,
      "mean_predicted": 0.0734,
      "calibration_gap_pp": 0.4,
      "auc": 0.8067,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "HDHP",
      "claims": 5896,
+     "denials": 437,
+     "non_denials": 5459,
      "actual_rate": 0.0741,
      "mean_predicted": 0.0769,
      "calibration_gap_pp": 0.28,
      "auc": 0.7585,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "HMO",
      "claims": 4785,
+     "denials": 316,
+     "non_denials": 4469,
      "actual_rate": 0.066,
      "mean_predicted": 0.0693,
      "calibration_gap_pp": 0.33,
      "auc": 0.7544,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "PPO",
      "claims": 8510,
+     "denials": 661,
+     "non_denials": 7849,
      "actual_rate": 0.0777,
      "mean_predicted": 0.0779,
      "calibration_gap_pp": 0.02,
      "auc": 0.7644,
+     "auc_status": "available",
      "low_volume": false
     }
    ],
@@ -634,46 +646,61 @@
     {
      "group": "0-17",
      "claims": 716,
+     "denials": 70,
+     "non_denials": 646,
      "actual_rate": 0.0978,
      "mean_predicted": 0.0794,
      "calibration_gap_pp": -1.84,
      "auc": 0.78,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "18-34",
      "claims": 5165,
+     "denials": 384,
+     "non_denials": 4781,
      "actual_rate": 0.0743,
      "mean_predicted": 0.0773,
      "calibration_gap_pp": 0.29,
      "auc": 0.7971,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "35-49",
      "claims": 6247,
+     "denials": 443,
+     "non_denials": 5804,
      "actual_rate": 0.0709,
      "mean_predicted": 0.076,
      "calibration_gap_pp": 0.51,
      "auc": 0.771,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "50-64",
      "claims": 5018,
+     "denials": 342,
+     "non_denials": 4676,
      "actual_rate": 0.0682,
      "mean_predicted": 0.0736,
      "calibration_gap_pp": 0.55,
      "auc": 0.7355,
+     "auc_status": "available",
      "low_volume": false
     },
     {
      "group": "65+",
      "claims": 5459,
+     "denials": 412,
+     "non_denials": 5047,
      "actual_rate": 0.0755,
      "mean_predicted": 0.0729,
      "calibration_gap_pp": -0.26,
      "auc": 0.7642,
+     "auc_status": "available",
      "low_volume": false
     }
    ]

@@ -62,18 +62,23 @@ def subgroup_diagnostic(df: pd.DataFrame, group_col: str, y_col: str = "is_denie
     """Per-group base rate, mean predicted risk, calibration gap and AUC.
 
     `calibration_gap_pp` = mean predicted minus actual rate, in percentage points.
-    Groups under `min_claims` are reported with `low_volume` and no AUC.
+    Report actual outcome counts and say why AUC is unavailable: one
+    outcome class is absent, or there are fewer than `min_claims` claims.
     """
     out = []
     for g, d in df.groupby(group_col, observed=True, sort=True):
         y = d[y_col].to_numpy()
         p = d[p_col].to_numpy()
-        ok = len(d) >= min_claims and y.min() != y.max()
-        out.append({"group": str(g), "claims": int(len(d)), "actual_rate": round(float(y.mean()), 4),
+        count = len(d)
+        denied = int(y.sum())
+        other = count - denied
+        auc_status = "no_denials" if not denied else "no_non_denials" if not other else "low_volume" if count < min_claims else "available"
+        out.append({"group": str(g), "claims": count, "denials": denied, "non_denials": other,
+                    "actual_rate": round(float(y.mean()), 4),
                     "mean_predicted": round(float(p.mean()), 4),
                     "calibration_gap_pp": round(float((p.mean() - y.mean()) * 100), 2),
-                    "auc": round(float(roc_auc_score(y, p)), 4) if ok else None,
-                    "low_volume": len(d) < min_claims})
+                    "auc": round(float(roc_auc_score(y, p)), 4) if auc_status == "available" else None,
+                    "auc_status": auc_status, "low_volume": count < min_claims})
     return out
 
 

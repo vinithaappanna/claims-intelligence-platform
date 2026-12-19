@@ -214,3 +214,25 @@ def test_cutoff_denial_bounds_can_be_equal_even_with_excluded_ties():
     df = pd.DataFrame({"g": ["x"] * 4, "is_denied": [0, 1, 1, 0], "p_denial": [.9, .8, .8, .1]})
     out = v.review_flag_diagnostic(df, "g", review_frac=.5)
     assert out["cutoff_ties_excluded"] == 1 and out["cutoff_denials_range"] == [1, 1]
+
+
+def test_subgroup_auc_explains_missing_classes_separately_from_low_volume():
+    df = pd.DataFrame({'g': ['paid'] * 4 + ['denied'] * 4 + ['low'] * 2 + ['ok'] * 4,
+                       'is_denied': [0] * 4 + [1] * 4 + [0, 1] + [0, 1, 0, 1],
+                       'p_denial': [.03, .02, .01, .04] + [.9] * 4 + [.1, .9] + [.1, .9, .2, .8]})
+    rows = {r['group']: r for r in v.subgroup_diagnostic(df, 'g', min_claims=3)}
+    assert (rows['paid']['auc_status'], rows['denied']['auc_status']) == ('no_denials', 'no_non_denials')
+    assert rows['paid']['auc'] is rows['denied']['auc'] is None
+    assert not rows['paid']['low_volume'] and not rows['denied']['low_volume']
+    assert rows['low']['auc_status'] == 'low_volume' and rows['low']['auc'] is None
+    assert (rows['ok']['auc_status'], rows['ok']['auc'], rows['ok']['denials'], rows['ok']['non_denials']) == ('available', 1.0, 2, 2)
+
+
+def test_subgroup_counts_reconcile_to_the_held_out_review_diagnostics(built):
+    result = built[0]
+    for group in ('plan', 'age_band'):
+        rows = result['validation']['subgroups'][group]
+        flags = result['validation']['review_flags'][group]
+        assert sum(r['denials'] for r in rows) == flags['denials']
+        assert sum(r['denials'] + r['non_denials'] for r in rows) == result['denial_model']['test_rows']
+        assert all(r['denials'] + r['non_denials'] == r['claims'] for r in rows)
