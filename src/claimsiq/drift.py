@@ -25,7 +25,10 @@ def _psi(a, b) -> float:
 
 
 def psi_numeric(train: pd.Series, test: pd.Series, bins: int = 10) -> float | None:
-    """Training quantile bins with a separate bucket for missing or non-finite values."""
+    """Training quantile bins, or exact buckets for a few distinct training values.
+
+    Keep missing and non-finite values separate in either mode.
+    """
     if train.empty or test.empty:
         return None
     tr, te = (s.to_numpy(dtype=float, na_value=np.nan) for s in (train, test))
@@ -33,12 +36,21 @@ def psi_numeric(train: pd.Series, test: pd.Series, bins: int = 10) -> float | No
 
     if not len(tr_ok):
         return _psi([0, len(tr)], [len(te_ok), len(te) - len(te_ok)])
-    q = np.unique(np.quantile(tr_ok, np.linspace(0, 1, bins + 1)))
-    if len(q) == 1:
+    unique, frequencies = np.unique(tr_ok, return_counts=True)
+    if len(unique) == 1:
         # A single catch-all bin would miss a move away from the training value.
+        value = unique[0]
+
         def counts(x):
-            return [np.count_nonzero(x < q[0]), np.count_nonzero(x == q[0]), np.count_nonzero(x > q[0])]
+            return [np.count_nonzero(x < value), np.count_nonzero(x == value), np.count_nonzero(x > value)]
+    elif len(unique) <= bins:
+        # Quantile edges can collapse on sparse binary or count inputs, erasing
+        # changes in rare values. Keep one bucket per known value plus unseen values.
+        known_counts = [np.count_nonzero(te_ok == value) for value in unique]
+        return _psi(frequencies.tolist() + [0, len(tr) - len(tr_ok)],
+                    known_counts + [len(te_ok) - sum(known_counts), len(te) - len(te_ok)])
     else:
+        q = np.unique(np.quantile(tr_ok, np.linspace(0, 1, bins + 1)))
         edges = np.concatenate([[-np.inf], q[1:-1], [np.inf]])
 
         def counts(x):

@@ -260,3 +260,17 @@ def test_forecast_uses_a_calendar_year_not_twelve_rows_for_baseline():
         f = forecast_pmpm(con)
     assert [r['seasonal_naive'] for r in f['backtest']] == [104.0, None, 106.0]
     assert f['backtest_mape_seasonal_naive'] is None
+
+
+def test_numeric_psi_detects_drift_in_rare_binary_and_unseen_values():
+    import pandas as pd
+    from claimsiq import drift
+
+    train = pd.Series([0.] * 99 + [1.])
+    same = pd.Series([1.] + [0.] * 99)
+    shifted = pd.Series([0.] * 60 + [1.] * 40)
+    unseen = pd.Series([0.] * 60 + [2.] * 40)
+    assert drift.psi_numeric(train, same) == 0.0
+    assert drift.psi_numeric(train, shifted) > drift.PSI_ACT
+    assert drift.psi_numeric(train, unseen) > drift.PSI_ACT
+    assert drift.psi_numeric(train, pd.Series([0.] * 99 + [None])) > 0
