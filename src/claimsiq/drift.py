@@ -75,6 +75,18 @@ def status(psi: float | None) -> str:
     return "act" if psi >= PSI_ACT else "watch" if psi >= PSI_WATCH else "stable"
 
 
+def _outside_training(train: pd.Series, test: pd.Series, kind: str) -> tuple[int | None, int]:
+    """Held-out values beyond the numeric range or outside training categories."""
+    if kind == "numeric":
+        a, b = (s.to_numpy(dtype=float, na_value=np.nan) for s in (train, test))
+        a, b = a[np.isfinite(a)], b[np.isfinite(b)]
+        outside = np.count_nonzero((b < a.min()) | (b > a.max())) if len(a) else None
+    else:
+        a, b = (s.dropna().astype(str) for s in (train, test))
+        outside = (~b.isin(a.unique())).sum() if len(a) else None
+    return int(outside) if outside is not None and len(b) else None, len(b)
+
+
 def drift_table(train: pd.DataFrame, test: pd.DataFrame, numeric: list[str], categorical: list[str],
                 labels: dict[str, str] | None = None) -> list[dict]:
     """One row per feature, highest PSI first; unavailable comparisons last."""
@@ -90,10 +102,13 @@ def drift_table(train: pd.DataFrame, test: pd.DataFrame, numeric: list[str], cat
     for kind, columns, measure in (("numeric", numeric, psi_numeric), ("categorical", categorical, psi_categorical)):
         for c in columns:
             v = measure(train[c], test[c])
+            outside, present = _outside_training(train[c], test[c], kind)
             rows.append({"feature": labels.get(c, c), "kind": kind, "psi": None if v is None else round(v, 4),
                          "status": status(v),
                          "train_missing_share": missing_share(train[c], kind),
-                         "held_out_missing_share": missing_share(test[c], kind)})
+                         "held_out_missing_share": missing_share(test[c], kind),
+                         "held_out_present": present, "held_out_outside_training": outside,
+                         "held_out_outside_training_share": outside / present if outside is not None else None})
     return sorted(rows, key=lambda r: (r["psi"] is None, -(r["psi"] or 0), r["feature"]))
 
 

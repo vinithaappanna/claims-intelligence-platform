@@ -274,3 +274,21 @@ def test_numeric_psi_detects_drift_in_rare_binary_and_unseen_values():
     assert drift.psi_numeric(train, shifted) > drift.PSI_ACT
     assert drift.psi_numeric(train, unseen) > drift.PSI_ACT
     assert drift.psi_numeric(train, pd.Series([0.] * 99 + [None])) > 0
+
+
+def test_drift_outside_training_distinguishes_range_novel_categories_and_missing():
+    import numpy as np
+    import pandas as pd
+    from claimsiq import drift
+
+    train = pd.DataFrame({'amount': [0., 10., np.nan, np.inf], 'plan': ['a', 'b', None, 'a'],
+                          'no_reference': [np.nan] * 4, 'no_test_values': [1.] * 4})
+    test = pd.DataFrame({'amount': [-1., 0., 5., 10., 11., np.inf], 'plan': ['a', 'c', None, 'b', 'c', None],
+                         'no_reference': [1.] * 6, 'no_test_values': [np.nan] * 6})
+    rows = {r['feature']: r for r in drift.drift_table(
+        train, test, ['amount', 'no_reference', 'no_test_values'], ['plan'])}
+    for name, count, present, share in [('amount', 2, 5, 0.4), ('plan', 2, 4, 0.5),
+                                         ('no_reference', None, 6, None), ('no_test_values', None, 0, None)]:
+        row = rows[name]
+        assert (row['held_out_outside_training'], row['held_out_present'],
+                row['held_out_outside_training_share']) == (count, present, share)

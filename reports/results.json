@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-20",
+ "generated_on": "2026-12-21",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -442,7 +442,10 @@
      "psi": 0.0587,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Billed amount (log)",
@@ -450,7 +453,10 @@
      "psi": 0.0137,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Chronic conditions",
@@ -458,7 +464,10 @@
      "psi": 0.0009,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Member age",
@@ -466,7 +475,10 @@
      "psi": 0.0009,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Service category",
@@ -474,7 +486,10 @@
      "psi": 0.0003,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Plan",
@@ -482,7 +497,10 @@
      "psi": 0.0002,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Provider specialty",
@@ -490,7 +508,10 @@
      "psi": 0.0002,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Days to submit",
@@ -498,7 +519,10 @@
      "psi": 0.0001,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "In network",
@@ -506,7 +530,10 @@
      "psi": 0.0,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Possible resubmission",
@@ -514,7 +541,10 @@
      "psi": 0.0,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Prior auth obtained",
@@ -522,7 +552,10 @@
      "psi": 0.0,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     },
     {
      "feature": "Prior auth required",
@@ -530,14 +563,17 @@
      "psi": 0.0,
      "status": "stable",
      "train_missing_share": 0.0,
-     "held_out_missing_share": 0.0
+     "held_out_missing_share": 0.0,
+     "held_out_present": 22605,
+     "held_out_outside_training": 0,
+     "held_out_outside_training_share": 0.0
     }
    ],
    "training_claims": 110817,
    "held_out_claims": 22605,
    "watch_at": 0.1,
    "act_at": 0.25,
-   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Numeric inputs with few training values use separate buckets for each known value and unseen values, so rare binary values are not lost in quantile bins. Missing values (including non-finite numeric values) are counted separately in each window. Empty windows show n/a. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
+   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Numeric inputs with few training values use separate buckets for each known value and unseen values, so rare binary values are not lost in quantile bins. Missing values (including non-finite numeric values) are counted separately in each window. Outside training means beyond the training min/max for numeric inputs or absent from training categories. It uses present held-out values only and shows n/a when there is no comparison. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
   }
  },
  "validation": {

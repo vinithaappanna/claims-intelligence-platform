@@ -249,7 +249,7 @@ function renderModels(){
   const dr=D.denial_model.drift;
   document.getElementById('drift_note').textContent=`${dr.training_claims.toLocaleString()} training claims and ${dr.held_out_claims.toLocaleString()} held-out claims. ${dr.note}`;
   const missing=v=>v==null?'n/a':pct(v,2);
-  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>Training missing</th><th>Held-out missing</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${missing(r.train_missing_share)}</td><td>${missing(r.held_out_missing_share)}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
+  document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>Training missing</th><th>Held-out missing</th><th>Outside training (held out)</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${missing(r.train_missing_share)}</td><td>${missing(r.held_out_missing_share)}</td><td>${r.held_out_outside_training==null?'n/a':pct(r.held_out_outside_training_share,2)+' ('+r.held_out_outside_training.toLocaleString()+' / '+r.held_out_present.toLocaleString()+')'}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
 }
 
 function renderQuality(){
