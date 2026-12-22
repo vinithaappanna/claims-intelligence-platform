@@ -112,6 +112,15 @@ def drift_table(train: pd.DataFrame, test: pd.DataFrame, numeric: list[str], cat
     return sorted(rows, key=lambda r: (r["psi"] is None, -(r["psi"] or 0), r["feature"]))
 
 
+def drift_by_service_month(train: pd.DataFrame, held_out: pd.DataFrame,
+                           numeric: list[str], categorical: list[str],
+                           labels: dict[str, str] | None = None) -> list[dict]:
+    """Compare each held-out month against the same training reference."""
+    return [{"month": pd.Timestamp(month).strftime("%Y-%m"), "claims": len(cohort),
+             "rows": drift_table(train, cohort, numeric, categorical, labels)}
+            for month, cohort in held_out.groupby("service_month", sort=True, observed=True)]
+
+
 def reason_codes(predict, frame: pd.DataFrame, reference: dict, columns: list[str],
                  labels: dict[str, str] | None = None, top: int = 3, min_drop: float = 0.005) -> list[list[dict]]:
     """For each row, the inputs whose replacement by `reference[col]` lowers predicted risk most.

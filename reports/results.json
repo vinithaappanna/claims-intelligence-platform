@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-21",
+ "generated_on": "2026-12-22",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -573,7 +573,561 @@
    "held_out_claims": 22605,
    "watch_at": 0.1,
    "act_at": 0.25,
-   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Numeric inputs with few training values use separate buckets for each known value and unseen values, so rare binary values are not lost in quantile bins. Missing values (including non-finite numeric values) are counted separately in each window. Outside training means beyond the training min/max for numeric inputs or absent from training categories. It uses present held-out values only and shows n/a when there is no comparison. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."
+   "note": "PSI compares held-out months with training months. The 0.10 and 0.25 cut-offs are a rule of thumb, not a standard. Numeric inputs with few training values use separate buckets for each known value and unseen values, so rare binary values are not lost in quantile bins. Missing values (including non-finite numeric values) are counted separately in each window. Outside training means beyond the training min/max for numeric inputs or absent from training categories. It uses present held-out values only and shows n/a when there is no comparison. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only.",
+   "by_service_month": [
+    {
+     "month": "2026-07",
+     "claims": 5448,
+     "rows": [
+      {
+       "feature": "Provider denial history",
+       "kind": "numeric",
+       "psi": 0.0597,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Billed amount (log)",
+       "kind": "numeric",
+       "psi": 0.0137,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Service category",
+       "kind": "categorical",
+       "psi": 0.0019,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Member age",
+       "kind": "numeric",
+       "psi": 0.0015,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Days to submit",
+       "kind": "numeric",
+       "psi": 0.0011,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Provider specialty",
+       "kind": "categorical",
+       "psi": 0.0011,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Chronic conditions",
+       "kind": "numeric",
+       "psi": 0.0008,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "In network",
+       "kind": "numeric",
+       "psi": 0.0002,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Plan",
+       "kind": "categorical",
+       "psi": 0.0002,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth obtained",
+       "kind": "numeric",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth required",
+       "kind": "numeric",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Possible resubmission",
+       "kind": "numeric",
+       "psi": 0.0,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5448,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      }
+     ]
+    },
+    {
+     "month": "2026-08",
+     "claims": 5439,
+     "rows": [
+      {
+       "feature": "Provider denial history",
+       "kind": "numeric",
+       "psi": 0.056,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Billed amount (log)",
+       "kind": "numeric",
+       "psi": 0.0149,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Member age",
+       "kind": "numeric",
+       "psi": 0.0029,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Chronic conditions",
+       "kind": "numeric",
+       "psi": 0.0019,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Service category",
+       "kind": "categorical",
+       "psi": 0.0019,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Provider specialty",
+       "kind": "categorical",
+       "psi": 0.0018,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Days to submit",
+       "kind": "numeric",
+       "psi": 0.0008,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth required",
+       "kind": "numeric",
+       "psi": 0.0006,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth obtained",
+       "kind": "numeric",
+       "psi": 0.0003,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Possible resubmission",
+       "kind": "numeric",
+       "psi": 0.0002,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "In network",
+       "kind": "numeric",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Plan",
+       "kind": "categorical",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5439,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      }
+     ]
+    },
+    {
+     "month": "2026-09",
+     "claims": 5758,
+     "rows": [
+      {
+       "feature": "Provider denial history",
+       "kind": "numeric",
+       "psi": 0.0636,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Billed amount (log)",
+       "kind": "numeric",
+       "psi": 0.016,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Chronic conditions",
+       "kind": "numeric",
+       "psi": 0.0021,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Plan",
+       "kind": "categorical",
+       "psi": 0.0014,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Service category",
+       "kind": "categorical",
+       "psi": 0.0014,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Member age",
+       "kind": "numeric",
+       "psi": 0.0013,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Provider specialty",
+       "kind": "categorical",
+       "psi": 0.001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Days to submit",
+       "kind": "numeric",
+       "psi": 0.0004,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "In network",
+       "kind": "numeric",
+       "psi": 0.0003,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth obtained",
+       "kind": "numeric",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth required",
+       "kind": "numeric",
+       "psi": 0.0001,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Possible resubmission",
+       "kind": "numeric",
+       "psi": 0.0,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5758,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      }
+     ]
+    },
+    {
+     "month": "2026-10",
+     "claims": 5960,
+     "rows": [
+      {
+       "feature": "Provider denial history",
+       "kind": "numeric",
+       "psi": 0.0622,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Billed amount (log)",
+       "kind": "numeric",
+       "psi": 0.0174,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Member age",
+       "kind": "numeric",
+       "psi": 0.0059,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Chronic conditions",
+       "kind": "numeric",
+       "psi": 0.0023,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Days to submit",
+       "kind": "numeric",
+       "psi": 0.0009,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Plan",
+       "kind": "categorical",
+       "psi": 0.0009,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Service category",
+       "kind": "categorical",
+       "psi": 0.0006,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth required",
+       "kind": "numeric",
+       "psi": 0.0004,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Provider specialty",
+       "kind": "categorical",
+       "psi": 0.0003,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Prior auth obtained",
+       "kind": "numeric",
+       "psi": 0.0002,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "In network",
+       "kind": "numeric",
+       "psi": 0.0,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      },
+      {
+       "feature": "Possible resubmission",
+       "kind": "numeric",
+       "psi": 0.0,
+       "status": "stable",
+       "train_missing_share": 0.0,
+       "held_out_missing_share": 0.0,
+       "held_out_present": 5960,
+       "held_out_outside_training": 0,
+       "held_out_outside_training_share": 0.0
+      }
+     ]
+    }
+   ]
   }
  },
  "validation": {

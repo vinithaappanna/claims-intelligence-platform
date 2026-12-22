@@ -95,7 +95,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card" style="grid-column:1/-1"><h3>How certain are the headline numbers?</h3><p class="n" id="ci_note"></p><div id="t_ci"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Denial model errors by plan and age band (diagnostic)</h3><p class="n" id="sub_note"></p><div id="t_sub"></div></div>
   <div class="card" style="grid-column:1/-1"><h3>Who a fixed review budget would flag (diagnostic)</h3><p class="n" id="flag_note"></p><div id="t_flag"></div></div>
-  <div class="card" style="grid-column:1/-1"><h3>Input drift, held-out months vs training months</h3><p class="n" id="drift_note"></p><div id="t_drift"></div></div></div></section>
+  <div class="card" style="grid-column:1/-1"><h3>Input drift, held-out months vs training months</h3><p class="n" id="drift_note"></p><div id="t_drift"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>Input drift by held-out service month</h3><p class="n">Each month uses the same training reference. Smaller cohorts can make PSI more sensitive to a few values. These are descriptive checks on synthetic inputs, not tests of model performance.</p><div id="t_drift_month"></div></div></div></section>
 <section id="quality"><div class="kpis" id="dqkpis"></div><div class="grid">
   <div class="card"><h3>Rows rejected by rule</h3><p class="n">Defects injected into the raw extract on purpose; the pipeline must find every one.</p><div id="c_dq" class="chart"></div></div>
   <div class="card"><h3>Quality gates</h3><p class="n" id="mart_note"></p><div id="gates"></div></div>
@@ -249,6 +250,11 @@ function renderModels(){
   const dr=D.denial_model.drift;
   document.getElementById('drift_note').textContent=`${dr.training_claims.toLocaleString()} training claims and ${dr.held_out_claims.toLocaleString()} held-out claims. ${dr.note}`;
   const missing=v=>v==null?'n/a':pct(v,2);
+  const months=dr.by_service_month;
+  const monthMaps=months.map(m=>new Map(m.rows.map(r=>[r.feature,r])));
+  const cell=r=>r?.psi==null?'<td>n/a</td>':`<td class="${r.status==='stable'?'ok':'bad'}">${r.psi.toFixed(3)} (${r.status})</td>`;
+  document.getElementById('t_drift_month').innerHTML=months.length?`<table><tr><th>Input</th>${months.map(m=>`<th>${m.month}<br>${m.claims.toLocaleString()} claims</th>`).join('')}</tr>${dr.rows.map(r=>`<tr><td>${r.feature}</td>${monthMaps.map(m=>cell(m.get(r.feature))).join('')}</tr>`).join('')}</table>`:'No held-out service months.';
+
   document.getElementById('t_drift').innerHTML='<table><tr><th>Input</th><th>Type</th><th>Training missing</th><th>Held-out missing</th><th>Outside training (held out)</th><th>PSI</th><th>Status (rule of thumb)</th></tr>'+dr.rows.map(r=>`<tr><td>${r.feature}</td><td>${r.kind}</td><td>${missing(r.train_missing_share)}</td><td>${missing(r.held_out_missing_share)}</td><td>${r.held_out_outside_training==null?'n/a':pct(r.held_out_outside_training_share,2)+' ('+r.held_out_outside_training.toLocaleString()+' / '+r.held_out_present.toLocaleString()+')'}</td><td>${r.psi==null?'n/a':r.psi.toFixed(3)}</td><td class="${r.status==='stable'?'ok':'bad'}">${r.status}</td></tr>`).join('')+'</table>';
 }
 

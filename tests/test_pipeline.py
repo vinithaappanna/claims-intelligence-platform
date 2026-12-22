@@ -292,3 +292,16 @@ def test_drift_outside_training_distinguishes_range_novel_categories_and_missing
         row = rows[name]
         assert (row['held_out_outside_training'], row['held_out_present'],
                 row['held_out_outside_training_share']) == (count, present, share)
+
+
+def test_monthly_drift_uses_one_training_reference_and_keeps_months_separate():
+    import pandas as pd
+    from claimsiq import drift
+
+    train = pd.DataFrame({'x': [0, 1] * 50})
+    held_out = pd.DataFrame({'service_month': pd.to_datetime(['2026-03-01'] * 10 + ['2026-02-01'] * 6),
+                             'x': [1] * 10 + [0, 1] * 3})
+    feb, mar = drift.drift_by_service_month(train, held_out, ['x'], [])
+    assert (feb['month'], feb['claims'], feb['rows'][0]['psi']) == ('2026-02', 6, 0)
+    assert (mar['month'], mar['claims'], mar['rows'][0]['status']) == ('2026-03', 10, 'act')
+    assert drift.drift_by_service_month(train, held_out.iloc[:0], ['x'], []) == []
