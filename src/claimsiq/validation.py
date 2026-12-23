@@ -82,6 +82,26 @@ def subgroup_diagnostic(df: pd.DataFrame, group_col: str, y_col: str = "is_denie
     return out
 
 
+def performance_by_month(test: pd.DataFrame, train_rate: float, y_col: str = "is_denied",
+                         p_col: str = "p_denial") -> list[dict]:
+    """Error on each held-out service month. The reference predicts the training
+    denial rate for every claim, so `brier_skill` above zero means the model's
+    squared error is lower than that constant guess in the same month. AUC is
+    None for a month with only one outcome. Descriptive, no intervals."""
+    out = []
+    for month, rows in test.groupby("service_month", sort=True):
+        y = rows[y_col].to_numpy(dtype=float)
+        p = rows[p_col].to_numpy(dtype=float)
+        brier = float(np.mean((p - y) ** 2))
+        reference = float(np.mean((train_rate - y) ** 2))
+        out.append({"month": str(pd.Timestamp(month))[:7], "claims": int(len(y)), "denials": int(y.sum()),
+                    "actual_rate": round(float(y.mean()), 4), "mean_predicted": round(float(p.mean()), 4),
+                    "auc": round(float(auc(y, p)), 4) if 0 < y.sum() < len(y) else None,
+                    "brier": round(brier, 4), "brier_train_rate": round(reference, 4),
+                    "brier_skill": round(1 - brier / reference, 4) if reference > 0 else None})
+    return out
+
+
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> list[float] | None:
     """Wilson score interval for a proportion (95% by default). None when n is 0. It treats the n claims as
     independent draws, which understates uncertainty if claims cluster by member or provider."""

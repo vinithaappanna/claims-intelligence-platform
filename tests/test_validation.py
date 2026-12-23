@@ -236,3 +236,15 @@ def test_subgroup_counts_reconcile_to_the_held_out_review_diagnostics(built):
         assert sum(r['denials'] for r in rows) == flags['denials']
         assert sum(r['denials'] + r['non_denials'] for r in rows) == result['denial_model']['test_rows']
         assert all(r['denials'] + r['non_denials'] == r['claims'] for r in rows)
+
+
+def test_performance_by_month_compares_with_the_training_rate():
+    import pandas as pd
+    from claimsiq.validation import performance_by_month
+
+    rows = pd.DataFrame({"service_month": ["2026-08-01", "2026-07-01", "2026-07-01", "2026-08-01"],
+                         "is_denied": [0, 1, 0, 0], "p_denial": [0.5, 0.9, 0.1, 0.5]})
+    july, august = performance_by_month(rows, train_rate=0.5)
+    assert (july["month"], july["claims"], july["denials"], july["auc"]) == ("2026-07", 2, 1, 1.0)
+    assert (july["brier"], july["brier_train_rate"], july["brier_skill"]) == (0.01, 0.25, 0.96)
+    assert august["auc"] is None and august["brier_skill"] == 0.0

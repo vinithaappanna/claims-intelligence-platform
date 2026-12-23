@@ -17,7 +17,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 from sklearn.model_selection import train_test_split
 
-from . import drift
+from . import drift, validation
 
 DENIAL_NUMERIC = ["in_network", "prior_auth_required", "prior_auth_obtained", "submit_lag_days", "log_billed",
                   "age", "condition_count", "dup_candidate", "provider_denial_hist"]
@@ -139,6 +139,8 @@ def train_denial_model(df: pd.DataFrame, test_months: int = 4, seed: int = 7) ->
                                 "thumb, not a standard. Numeric inputs with few training values use separate buckets for each known value and unseen values, so rare binary values are not lost in quantile bins. Missing values (including non-finite numeric values) are counted separately in each window. Outside training means beyond the training min/max for numeric inputs or absent from training categories. It uses present held-out values only and shows n/a when there is no comparison. A flagged input is a prompt to look, not proof the model is wrong. Synthetic data only."}
     metrics["drift"]["by_service_month"] = drift.drift_by_service_month(
         train, test, DENIAL_NUMERIC, DENIAL_CATEGORICAL, FEATURE_LABELS)
+    metrics["training_denial_rate"] = round(float(prior), 4)
+    metrics["performance_by_month"] = validation.performance_by_month(test, float(prior))
     top = rank_denial_worklist(test)
     ref = {c: float(train[c].median()) for c in DENIAL_NUMERIC}
     ref.update({c: train[c].mode().iloc[0] for c in DENIAL_CATEGORICAL})

@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-22",
+ "generated_on": "2026-12-23",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -1128,7 +1128,54 @@
      ]
     }
    ]
-  }
+  },
+  "training_denial_rate": 0.0743,
+  "performance_by_month": [
+   {
+    "month": "2026-07",
+    "claims": 5448,
+    "denials": 376,
+    "actual_rate": 0.069,
+    "mean_predicted": 0.0763,
+    "auc": 0.773,
+    "brier": 0.0483,
+    "brier_train_rate": 0.0643,
+    "brier_skill": 0.2489
+   },
+   {
+    "month": "2026-08",
+    "claims": 5439,
+    "denials": 423,
+    "actual_rate": 0.0778,
+    "mean_predicted": 0.0748,
+    "auc": 0.7591,
+    "brier": 0.0569,
+    "brier_train_rate": 0.0717,
+    "brier_skill": 0.2063
+   },
+   {
+    "month": "2026-09",
+    "claims": 5758,
+    "denials": 422,
+    "actual_rate": 0.0733,
+    "mean_predicted": 0.0737,
+    "auc": 0.7405,
+    "brier": 0.0535,
+    "brier_train_rate": 0.0679,
+    "brier_skill": 0.2127
+   },
+   {
+    "month": "2026-10",
+    "claims": 5960,
+    "denials": 430,
+    "actual_rate": 0.0721,
+    "mean_predicted": 0.0757,
+    "auc": 0.7999,
+    "brier": 0.05,
+    "brier_train_rate": 0.0669,
+    "brier_skill": 0.2525
+   }
+  ]
  },
  "validation": {
   "n_boot": 200,
