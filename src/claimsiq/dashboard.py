@@ -87,7 +87,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
   <div class="card" style="grid-column:1/-1"><h3>Top outliers</h3><div id="t_prov"></div></div></div></section>
 <section id="members"><div class="kpis" id="hckpis"></div><div class="grid">
   <div class="card"><h3>High-cost member capture curve</h3><p class="n" id="capnote"></p><div id="c_cap" class="chart"></div></div>
-  <div class="card"><h3>Outreach list (top predicted risk)</h3><p class="n">Held-out members, ranked by predicted probability of landing in the top 5% of spend in the next six months.</p><div id="t_out"></div></div></div></section>
+  <div class="card"><h3>Outreach list (top predicted risk)</h3><p class="n">Held-out members, ranked by predicted probability of landing in the top 5% of spend in the next six months.</p><div id="t_out"></div></div>
+  <div class="card" style="grid-column:1/-1"><h3>How large should the outreach list be?</h3><p class="n" id="cap_note"></p><div id="t_cap"></div></div></div></section>
 <section id="models"><div class="grid">
   <div class="card"><h3>Denial model calibration</h3><p class="n" id="calnote"></p><div id="c_cal" class="chart"></div></div>
   <div class="card"><h3>Which features the denial model relies on</h3><p class="n">Drop in AUC when each feature is shuffled on held-out claims. Describes the model, not the cause of denials.</p><div id="c_imp" class="chart"></div></div>
@@ -213,8 +214,10 @@ function renderMembers(){
   Plotly.react('c_cap',[{x:[0].concat(c.map(r=>r.pct_members)),y:[0].concat(c.map(r=>r.capture)),name:'Model',mode:'lines',line:{color:C.blue,width:3},fill:'tozeroy',fillcolor:'rgba(47,91,234,.1)'},
     {x:[0,1],y:[0,1],name:'Random',mode:'lines',line:{color:C.slate,dash:'dash'}}],L({xaxis:{title:'Share of members contacted (highest risk first)',tickformat:'.0%',gridcolor:'#eef1f6'},yaxis:{title:'Share of high-cost members found',tickformat:'.0%',gridcolor:'#eef1f6'}}),CFG);
   document.getElementById('capnote').textContent=`Label: top ${pct(m.top_share,0)} of members by paid dollars over the final ${m.label_months} months (paid above $${Math.round(m.threshold_paid_label_window).toLocaleString()}). Features come from the earlier ${m.feature_months} months only.`;
-  document.getElementById('t_out').innerHTML='<table><tr><th>Member</th><th>Plan</th><th>Age</th><th>Prior paid</th><th>ED</th><th>Admits</th><th>Risk</th></tr>'+
-    D.outreach.map(r=>`<tr><td>${r.member_id}</td><td>${r.plan}</td><td>${r.age}</td><td>${money(r.f_paid)}</td><td>${r.f_ed}</td><td>${r.f_admit}</td><td>${pct(r.risk,0)}</td></tr>`).join('')+'</table>';
+  document.getElementById('t_out').innerHTML='<table><tr><th>Member</th><th>Plan</th><th>Age</th><th>Prior paid</th><th>ED</th><th>Admits</th><th>Risk</th><th>Later paid (observed)</th><th>Was high-cost</th></tr>'+
+    D.outreach.map(r=>`<tr><td>${r.member_id}</td><td>${r.plan}</td><td>${r.age}</td><td>${money(r.f_paid)}</td><td>${r.f_ed}</td><td>${r.f_admit}</td><td>${pct(r.risk,0)}</td><td>${money(r.l_paid)}</td><td>${r.high_cost?'yes':'no'}</td></tr>`).join('')+'</table>';
+  document.getElementById('cap_note').textContent=`Held-out members only (${m.members_scored.toLocaleString()}). "Found" means a listed member who was in the high-cost group over the label window. Compared with ranking by prior paid per month. Small lists rest on few members, there are no intervals here, and finding a member does not show that outreach would change their cost. Synthetic data.`;
+  document.getElementById('t_cap').innerHTML='<table><tr><th>List size</th><th>Members listed</th><th>Model: found</th><th>Model: share of list</th><th>Model: share of all high-cost</th><th>Prior spend: found</th><th>Prior spend: share of list</th><th>Prior spend: share of all high-cost</th></tr>'+m.capacity.map(r=>`<tr><td>top ${pct(r.share,0)}</td><td>${r.members}</td><td>${r.model_hits}</td><td>${pct(r.model_precision)}</td><td>${pct(r.model_capture)} (${r.model_hits} of ${r.high_cost_members})</td><td>${r.baseline_hits}</td><td>${pct(r.baseline_precision)}</td><td>${pct(r.baseline_capture)}</td></tr>`).join('')+'</table>';
 }
 
 function renderModels(){

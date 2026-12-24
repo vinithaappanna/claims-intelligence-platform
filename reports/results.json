@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-23",
+ "generated_on": "2026-12-24",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -2070,6 +2070,52 @@
     "pct_members": 1.0,
     "capture": 1.0
    }
+  ],
+  "capacity": [
+   {
+    "share": 0.01,
+    "members": 15,
+    "model_hits": 7,
+    "baseline_hits": 4,
+    "model_precision": 0.4667,
+    "baseline_precision": 0.2667,
+    "model_capture": 0.0897,
+    "baseline_capture": 0.0513,
+    "high_cost_members": 78
+   },
+   {
+    "share": 0.05,
+    "members": 77,
+    "model_hits": 23,
+    "baseline_hits": 18,
+    "model_precision": 0.2987,
+    "baseline_precision": 0.2338,
+    "model_capture": 0.2949,
+    "baseline_capture": 0.2308,
+    "high_cost_members": 78
+   },
+   {
+    "share": 0.1,
+    "members": 155,
+    "model_hits": 26,
+    "baseline_hits": 25,
+    "model_precision": 0.1677,
+    "baseline_precision": 0.1613,
+    "model_capture": 0.3333,
+    "baseline_capture": 0.3205,
+    "high_cost_members": 78
+   },
+   {
+    "share": 0.2,
+    "members": 311,
+    "model_hits": 38,
+    "baseline_hits": 36,
+    "model_precision": 0.1222,
+    "baseline_precision": 0.1158,
+    "model_capture": 0.4872,
+    "baseline_capture": 0.4615,
+    "high_cost_members": 78
+   }
   ]
  },
  "outreach": [
@@ -2081,7 +2127,8 @@
    "f_ed": 2.0,
    "f_admit": 0.0,
    "l_paid": 3189.0,
-   "risk": 0.765
+   "risk": 0.765,
+   "high_cost": false
   },
   {
    "member_id": "M01959",
@@ -2091,7 +2138,8 @@
    "f_ed": 2.0,
    "f_admit": 2.0,
    "l_paid": 4907.0,
-   "risk": 0.747
+   "risk": 0.747,
+   "high_cost": true
   },
   {
    "member_id": "M05285",
@@ -2101,7 +2149,8 @@
    "f_ed": 1.0,
    "f_admit": 0.0,
    "l_paid": 4071.0,
-   "risk": 0.719
+   "risk": 0.719,
+   "high_cost": true
   },
   {
    "member_id": "M04577",
@@ -2111,7 +2160,8 @@
    "f_ed": 4.0,
    "f_admit": 2.0,
    "l_paid": 2561.0,
-   "risk": 0.663
+   "risk": 0.663,
+   "high_cost": false
   },
   {
    "member_id": "M04344",
@@ -2121,7 +2171,8 @@
    "f_ed": 1.0,
    "f_admit": 0.0,
    "l_paid": 8588.0,
-   "risk": 0.649
+   "risk": 0.649,
+   "high_cost": true
   },
   {
    "member_id": "M05145",
@@ -2131,7 +2182,8 @@
    "f_ed": 1.0,
    "f_admit": 0.0,
    "l_paid": 4509.0,
-   "risk": 0.639
+   "risk": 0.639,
+   "high_cost": true
   },
   {
    "member_id": "M03120",
@@ -2141,7 +2193,8 @@
    "f_ed": 2.0,
    "f_admit": 0.0,
    "l_paid": 4077.0,
-   "risk": 0.585
+   "risk": 0.585,
+   "high_cost": true
   },
   {
    "member_id": "M04579",
@@ -2151,7 +2204,8 @@
    "f_ed": 2.0,
    "f_admit": 0.0,
    "l_paid": 1394.0,
-   "risk": 0.583
+   "risk": 0.583,
+   "high_cost": false
   },
   {
    "member_id": "M01938",
@@ -2161,7 +2215,8 @@
    "f_ed": 1.0,
    "f_admit": 3.0,
    "l_paid": 2770.0,
-   "risk": 0.57
+   "risk": 0.57,
+   "high_cost": false
   },
   {
    "member_id": "M01193",
@@ -2171,7 +2226,8 @@
    "f_ed": 1.0,
    "f_admit": 1.0,
    "l_paid": 7770.0,
-   "risk": 0.557
+   "risk": 0.557,
+   "high_cost": true
   }
  ],
  "recommendations": [

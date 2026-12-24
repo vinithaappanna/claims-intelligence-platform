@@ -17,6 +17,8 @@
 
 **Error by held-out month.** The Models tab shows AUC and Brier score for each held-out service month, next to the Brier score from guessing the training denial rate for every claim. These are point values without intervals on synthetic data. They do not show how the model would perform on real claims or after July to October 2026.
 
+**Outreach list size.** The Members tab counts, for lists of 1%, 5%, 10% and 20% of held-out members, how many were in the high-cost group, for the model and for ranking by prior spend. At 10% and 20% the two are close (26 vs 25 and 38 vs 36 of 78 on this data). These are single counts without intervals and say nothing about whether outreach changes cost.
+
 **Worklist reasons.** The Denials tab shows the value used by the model and the training reference for each one-at-a-time substitution, with the score change in percentage points. These comparisons describe the fitted model, not a cause or a proposed claim change. Substituted values need not describe a valid claim.
 
 The worklist ranks the all-plan holdout by full denial score, breaking exact ties by claim ID. Displayed scores are rounded. The observed binary label is denied or not denied, not a payment status.

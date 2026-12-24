@@ -189,6 +189,24 @@ def member_features(con: duckdb.DuckDBPyConnection, feature_months: int, label_m
     return con.execute(q).df()
 
 
+def outreach_capacity(y: np.ndarray, model: np.ndarray, baseline: np.ndarray,
+                      shares: tuple[float, ...] = (0.01, 0.05, 0.10, 0.20)) -> list[dict]:
+    """What a fixed outreach list of each size would contain: members listed,
+    how many turned out high-cost, and the share of all high-cost members that
+    is, for the model and for ranking by prior spend. Ties keep input order."""
+    total = int(y.sum())
+    rows = []
+    for share in shares:
+        n = max(1, int(len(y) * share))
+        hits = [int(y[np.argsort(-score, kind="stable")[:n]].sum()) for score in (model, baseline)]
+        rows.append({"share": share, "members": n, "model_hits": hits[0], "baseline_hits": hits[1],
+                     "model_precision": round(hits[0] / n, 4), "baseline_precision": round(hits[1] / n, 4),
+                     "model_capture": round(hits[0] / total, 4) if total else None,
+                     "baseline_capture": round(hits[1] / total, 4) if total else None,
+                     "high_cost_members": total})
+    return rows
+
+
 def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 14, label_months: int = 6,
                           top_share: float = 0.05, seed: int = 11) -> dict:
     df = member_features(con, feature_months, label_months)
@@ -221,7 +239,8 @@ def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 
     scored = df.loc[te, ["member_id", "plan", "age", "f_paid", "f_ed", "f_admit", "l_paid"]].copy()
     scored["risk"] = p
     outreach = (scored.sort_values("risk", ascending=False).head(10)
-                .assign(risk=lambda d: d["risk"].round(3), f_paid=lambda d: d["f_paid"].round(0),
+                .assign(high_cost=lambda d: d["l_paid"] >= thresh,          # before l_paid is rounded
+                        risk=lambda d: d["risk"].round(3), f_paid=lambda d: d["f_paid"].round(0),
                         l_paid=lambda d: d["l_paid"].round(0)).to_dict("records"))
     metrics = {"members_scored": int(len(te)), "feature_months": feature_months, "label_months": label_months,
                "top_share": top_share, "threshold_paid_label_window": round(thresh, 2),
@@ -231,7 +250,7 @@ def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 
                "auc_baseline_prior_spend": round(float(roc_auc_score(y, naive)), 4),
                "spend_share_top_decile": round(spend_share(p), 4),
                "spend_share_top_decile_baseline": round(spend_share(naive), 4),
-               "capture_curve": curve}
+               "capture_curve": curve, "capacity": outreach_capacity(y, p, naive)}
     return {"metrics": metrics, "outreach": outreach, "scored": scored,
             "eval": {"y": y, "p": p, "naive": naive}}   # arrays for validation, not written to results.json
 

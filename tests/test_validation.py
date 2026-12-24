@@ -248,3 +248,13 @@ def test_performance_by_month_compares_with_the_training_rate():
     assert (july["month"], july["claims"], july["denials"], july["auc"]) == ("2026-07", 2, 1, 1.0)
     assert (july["brier"], july["brier_train_rate"], july["brier_skill"]) == (0.01, 0.25, 0.96)
     assert august["auc"] is None and august["brier_skill"] == 0.0
+
+
+def test_outreach_capacity_counts_hits_for_each_list_size():
+    import numpy as np
+    from claimsiq.models import outreach_capacity
+
+    y = np.array([1, 0, 1, 0, 0, 0, 0, 0, 0, 0])
+    rows = outreach_capacity(y, model=np.linspace(1, 0, 10), baseline=np.linspace(0, 1, 10), shares=(0.1, 0.3))
+    assert [(r["members"], r["model_hits"], r["baseline_hits"], r["model_capture"]) for r in rows] == [
+        (1, 1, 0, 0.5), (3, 2, 0, 1.0)]
