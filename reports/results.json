@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-24",
+ "generated_on": "2026-12-25",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -9985,6 +9985,212 @@
    "billed": 290768.69
   }
  ],
+ "filing_alerts": {
+  "limit_days": 90,
+  "service_months": 22,
+  "rows": [
+   {
+    "plan": "All plans",
+    "alert_day": 30,
+    "open_claims": 11466,
+    "open_per_service_month": 521.2,
+    "late_claims": 3094,
+    "late_share": 0.2698412698412698,
+    "timely_filing_denials": 1366,
+    "denials_at_or_under_limit": 12
+   },
+   {
+    "plan": "All plans",
+    "alert_day": 45,
+    "open_claims": 6872,
+    "open_per_service_month": 312.4,
+    "late_claims": 3094,
+    "late_share": 0.45023282887078,
+    "timely_filing_denials": 1366,
+    "denials_at_or_under_limit": 12
+   },
+   {
+    "plan": "All plans",
+    "alert_day": 60,
+    "open_claims": 5040,
+    "open_per_service_month": 229.1,
+    "late_claims": 3094,
+    "late_share": 0.6138888888888889,
+    "timely_filing_denials": 1366,
+    "denials_at_or_under_limit": 12
+   },
+   {
+    "plan": "All plans",
+    "alert_day": 75,
+    "open_claims": 3882,
+    "open_per_service_month": 176.5,
+    "late_claims": 3094,
+    "late_share": 0.7970118495620814,
+    "timely_filing_denials": 1366,
+    "denials_at_or_under_limit": 12
+   },
+   {
+    "plan": "EPO",
+    "alert_day": 30,
+    "open_claims": 1755,
+    "open_per_service_month": 79.8,
+    "late_claims": 443,
+    "late_share": 0.25242165242165243,
+    "timely_filing_denials": 187,
+    "denials_at_or_under_limit": 4
+   },
+   {
+    "plan": "EPO",
+    "alert_day": 45,
+    "open_claims": 1052,
+    "open_per_service_month": 47.8,
+    "late_claims": 443,
+    "late_share": 0.4211026615969582,
+    "timely_filing_denials": 187,
+    "denials_at_or_under_limit": 4
+   },
+   {
+    "plan": "EPO",
+    "alert_day": 60,
+    "open_claims": 761,
+    "open_per_service_month": 34.6,
+    "late_claims": 443,
+    "late_share": 0.5821287779237845,
+    "timely_filing_denials": 187,
+    "denials_at_or_under_limit": 4
+   },
+   {
+    "plan": "EPO",
+    "alert_day": 75,
+    "open_claims": 561,
+    "open_per_service_month": 25.5,
+    "late_claims": 443,
+    "late_share": 0.7896613190730838,
+    "timely_filing_denials": 187,
+    "denials_at_or_under_limit": 4
+   },
+   {
+    "plan": "HDHP",
+    "alert_day": 30,
+    "open_claims": 2923,
+    "open_per_service_month": 132.9,
+    "late_claims": 821,
+    "late_share": 0.28087581252138216,
+    "timely_filing_denials": 361,
+    "denials_at_or_under_limit": 0
+   },
+   {
+    "plan": "HDHP",
+    "alert_day": 45,
+    "open_claims": 1742,
+    "open_per_service_month": 79.2,
+    "late_claims": 821,
+    "late_share": 0.47129735935706085,
+    "timely_filing_denials": 361,
+    "denials_at_or_under_limit": 0
+   },
+   {
+    "plan": "HDHP",
+    "alert_day": 60,
+    "open_claims": 1270,
+    "open_per_service_month": 57.7,
+    "late_claims": 821,
+    "late_share": 0.6464566929133858,
+    "timely_filing_denials": 361,
+    "denials_at_or_under_limit": 0
+   },
+   {
+    "plan": "HDHP",
+    "alert_day": 75,
+    "open_claims": 1010,
+    "open_per_service_month": 45.9,
+    "late_claims": 821,
+    "late_share": 0.8128712871287128,
+    "timely_filing_denials": 361,
+    "denials_at_or_under_limit": 0
+   },
+   {
+    "plan": "HMO",
+    "alert_day": 30,
+    "open_claims": 2438,
+    "open_per_service_month": 110.8,
+    "late_claims": 627,
+    "late_share": 0.2571780147662018,
+    "timely_filing_denials": 252,
+    "denials_at_or_under_limit": 3
+   },
+   {
+    "plan": "HMO",
+    "alert_day": 45,
+    "open_claims": 1485,
+    "open_per_service_month": 67.5,
+    "late_claims": 627,
+    "late_share": 0.4222222222222222,
+    "timely_filing_denials": 252,
+    "denials_at_or_under_limit": 3
+   },
+   {
+    "plan": "HMO",
+    "alert_day": 60,
+    "open_claims": 1085,
+    "open_per_service_month": 49.3,
+    "late_claims": 627,
+    "late_share": 0.5778801843317972,
+    "timely_filing_denials": 252,
+    "denials_at_or_under_limit": 3
+   },
+   {
+    "plan": "HMO",
+    "alert_day": 75,
+    "open_claims": 804,
+    "open_per_service_month": 36.5,
+    "late_claims": 627,
+    "late_share": 0.7798507462686567,
+    "timely_filing_denials": 252,
+    "denials_at_or_under_limit": 3
+   },
+   {
+    "plan": "PPO",
+    "alert_day": 30,
+    "open_claims": 4350,
+    "open_per_service_month": 197.7,
+    "late_claims": 1203,
+    "late_share": 0.27655172413793105,
+    "timely_filing_denials": 566,
+    "denials_at_or_under_limit": 5
+   },
+   {
+    "plan": "PPO",
+    "alert_day": 45,
+    "open_claims": 2593,
+    "open_per_service_month": 117.9,
+    "late_claims": 1203,
+    "late_share": 0.46394138064018514,
+    "timely_filing_denials": 566,
+    "denials_at_or_under_limit": 5
+   },
+   {
+    "plan": "PPO",
+    "alert_day": 60,
+    "open_claims": 1924,
+    "open_per_service_month": 87.5,
+    "late_claims": 1203,
+    "late_share": 0.6252598752598753,
+    "timely_filing_denials": 566,
+    "denials_at_or_under_limit": 5
+   },
+   {
+    "plan": "PPO",
+    "alert_day": 75,
+    "open_claims": 1507,
+    "open_per_service_month": 68.5,
+    "late_claims": 1203,
+    "late_share": 0.7982747179827472,
+    "timely_filing_denials": 566,
+    "denials_at_or_under_limit": 5
+   }
+  ]
+ },
  "providers": [
   {
    "provider_id": "P0000",

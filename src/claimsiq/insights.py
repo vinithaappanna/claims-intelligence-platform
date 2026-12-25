@@ -38,6 +38,35 @@ def headline_kpis(con: duckdb.DuckDBPyConnection) -> dict:
             "latest_month": str(last)[:7], "months": _window_months(con)}
 
 
+def filing_alert_table(con: duckdb.DuckDBPyConnection, limit_days: int = 90,
+                       alert_days: tuple[int, ...] = (30, 45, 60, 75)) -> dict:
+    """For each candidate alert day: how many claims were still unsubmitted then, and how many of
+    those went on to pass the filing limit (submit lag over `limit_days`), per plan and overall.
+
+    Looks back over submitted claims only. Encounters never submitted are not in the data, so
+    the share that goes late is likely understated. It sizes an alert queue; it does not show that
+    an alert would get a claim filed."""
+    months = con.execute("SELECT COUNT(DISTINCT service_month) FROM fact_claim").fetchone()[0]
+    rows = []
+    plans = [r[0] for r in con.execute("SELECT DISTINCT plan FROM fact_claim ORDER BY 1").fetchall()]
+    for plan in ["All plans", *plans]:
+        under_n = con.execute(
+            "SELECT COUNT(*) FROM fact_claim WHERE submit_lag_days <= ? AND denial_reason = 'Timely filing exceeded' "
+            "AND (? = 'All plans' OR plan = ?)", [limit_days, plan, plan]).fetchone()[0]
+        for day in alert_days:
+            open_n, late_n, denied_n = con.execute(
+                "SELECT COUNT(*) FILTER (WHERE submit_lag_days > ?), "
+                "COUNT(*) FILTER (WHERE submit_lag_days > ?), "
+                "COUNT(*) FILTER (WHERE submit_lag_days > ? AND denial_reason = 'Timely filing exceeded') "
+                "FROM fact_claim WHERE ? = 'All plans' OR plan = ?",
+                [day, limit_days, limit_days, plan, plan]).fetchone()
+            rows.append({"plan": plan, "alert_day": day, "open_claims": open_n,
+                         "open_per_service_month": round(open_n / months, 1) if months else None,
+                         "late_claims": late_n, "late_share": late_n / open_n if open_n else None,
+                         "timely_filing_denials": denied_n, "denials_at_or_under_limit": under_n})
+    return {"limit_days": limit_days, "service_months": months, "rows": rows}
+
+
 def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, high_cost: dict,
                           a: Assumptions = ASSUME) -> list[dict]:
     months = _window_months(con)

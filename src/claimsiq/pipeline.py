@@ -64,6 +64,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
         "high_cost_model": high["metrics"], "outreach": high["outreach"], "recommendations": recs,
         "monthly": monthly.round(2).to_dict("records"), "category": cat.round(2).to_dict("records"),
         "denial_reasons": reasons.round(2).to_dict("records"),
+        "filing_alerts": insights.filing_alert_table(con),
         "providers": prov.round(4).where(prov.notna(), None).to_dict("records"),
     }
     return clean_nan(results), con

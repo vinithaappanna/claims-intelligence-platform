@@ -305,3 +305,32 @@ def test_monthly_drift_uses_one_training_reference_and_keeps_months_separate():
     assert (feb['month'], feb['claims'], feb['rows'][0]['psi']) == ('2026-02', 6, 0)
     assert (mar['month'], mar['claims'], mar['rows'][0]['status']) == ('2026-03', 10, 'act')
     assert drift.drift_by_service_month(train, held_out.iloc[:0], ['x'], []) == []
+
+
+def test_filing_alert_table_matches_fact_claim_and_plans_add_up(built):
+    results, con = built
+    fa = results["filing_alerts"]
+    rows = {(r["plan"], r["alert_day"]): r for r in fa["rows"]}
+    plans = sorted({p for p, _ in rows} - {"All plans"})
+    for day in (30, 45, 60, 75):
+        all_row = rows[("All plans", day)]
+        open_n, late_n = con.execute(
+            "SELECT COUNT(*) FILTER (WHERE submit_lag_days > ?), COUNT(*) FILTER (WHERE submit_lag_days > 90) "
+            "FROM fact_claim", [day]).fetchone()
+        assert (all_row["open_claims"], all_row["late_claims"]) == (open_n, late_n)
+        for key in ("open_claims", "late_claims", "timely_filing_denials"):
+            assert sum(rows[(p, day)][key] for p in plans) == all_row[key]
+        assert all_row["timely_filing_denials"] <= all_row["late_claims"] <= all_row["open_claims"]
+        total = con.execute("SELECT COUNT(*) FROM fact_claim WHERE denial_reason = 'Timely filing exceeded'").fetchone()[0]
+        assert all_row["timely_filing_denials"] + all_row["denials_at_or_under_limit"] == total
+    queue = [rows[("All plans", d)] for d in (30, 45, 60, 75)]
+    assert [r["open_claims"] for r in queue] == sorted((r["open_claims"] for r in queue), reverse=True)
+    assert len({r["late_claims"] for r in queue}) == 1
+
+
+def test_dashboard_explains_the_filing_alert_limits(built):
+    from claimsiq import dashboard
+
+    html = dashboard.render(built[0])
+    assert "When should a filing alert fire?" in html
+    assert "late share is likely understated" in html
