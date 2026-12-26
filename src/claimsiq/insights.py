@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import duckdb
 
+from . import validation
 from .config import ASSUME, Assumptions
 
 
@@ -65,6 +66,40 @@ def filing_alert_table(con: duckdb.DuckDBPyConnection, limit_days: int = 90,
                          "late_claims": late_n, "late_share": late_n / open_n if open_n else None,
                          "timely_filing_denials": denied_n, "denials_at_or_under_limit": under_n})
     return {"limit_days": limit_days, "service_months": months, "rows": rows}
+
+
+def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:
+    """Providers whose denial rate sits clearly above the rest of their specialty:
+    the low end of the provider's 95% Wilson interval is higher than the rate on
+    all other providers' claims in that specialty. Lists each flagged provider's
+    network status and most common denial reason, because an out-of-network
+    provider is expected to deny more in this data.
+
+    One interval per provider with no multiple-comparison adjustment, and claims
+    treated as independent, so some flags can arise by chance. A screen for
+    review, not a finding about a provider."""
+    rows = con.execute(
+        "WITH p AS (SELECT f.provider_id, pv.specialty, pv.in_network, COUNT(*) AS claims, SUM(f.is_denied) AS denials "
+        "FROM fact_claim f JOIN dim_provider pv USING (provider_id) GROUP BY 1, 2, 3), "
+        "s AS (SELECT specialty, SUM(claims) AS claims, SUM(denials) AS denials FROM p GROUP BY 1) "
+        "SELECT p.provider_id, p.specialty, p.in_network, p.claims, p.denials, s.claims - p.claims, s.denials - p.denials "
+        "FROM p JOIN s USING (specialty) ORDER BY p.provider_id").fetchall()
+    screened, flagged = 0, []
+    for pid, specialty, in_network, n, d, peer_n, peer_d in rows:
+        if n < min_claims or not peer_n:
+            continue
+        screened += 1
+        low, high = validation.wilson_interval(int(d), int(n))
+        peer_rate = float(peer_d) / float(peer_n)
+        if low <= peer_rate:
+            continue
+        top = con.execute("SELECT denial_reason, COUNT(*) AS c FROM fact_claim WHERE provider_id = ? AND is_denied = 1 "
+                          "GROUP BY 1 ORDER BY c DESC, 1 LIMIT 1", [pid]).fetchone()
+        flagged.append({"provider_id": pid, "specialty": specialty, "in_network": bool(in_network), "claims": int(n),
+                        "denials": int(d), "rate": d / n, "low": low, "high": high, "peer_rate": peer_rate,
+                        "top_reason": top[0], "top_reason_claims": int(top[1])})
+    flagged.sort(key=lambda r: (-(r["low"] - r["peer_rate"]), r["provider_id"]))
+    return {"min_claims": min_claims, "providers_screened": screened, "flagged": flagged}
 
 
 def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, high_cost: dict,

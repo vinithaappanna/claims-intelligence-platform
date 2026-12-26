@@ -334,3 +334,24 @@ def test_dashboard_explains_the_filing_alert_limits(built):
     html = dashboard.render(built[0])
     assert "When should a filing alert fire?" in html
     assert "late share is likely understated" in html
+
+
+def test_provider_denial_screen_matches_fact_claim_and_excludes_self_from_peers(built):
+    results, con = built
+    screen = results["provider_screen"]
+    assert 0 < screen["providers_screened"]
+    for row in screen["flagged"]:
+        claims, denials = con.execute("SELECT COUNT(*), SUM(is_denied) FROM fact_claim WHERE provider_id = ?",
+                                      [row["provider_id"]]).fetchone()
+        assert (row["claims"], row["denials"]) == (claims, denials) and claims >= screen["min_claims"]
+        peer_n, peer_d = con.execute(
+            "SELECT COUNT(*), SUM(f.is_denied) FROM fact_claim f JOIN dim_provider p USING (provider_id) "
+            "WHERE p.specialty = ? AND f.provider_id <> ?", [row["specialty"], row["provider_id"]]).fetchone()
+        assert abs(row["peer_rate"] - peer_d / peer_n) < 1e-12 and row["low"] > row["peer_rate"]
+
+
+def test_dashboard_labels_the_provider_screen_as_a_review_list(built):
+    from claimsiq import dashboard
+
+    html = dashboard.render(built[0])
+    assert "Denial rate clearly above specialty peers" in html and "not a finding about a provider" in html

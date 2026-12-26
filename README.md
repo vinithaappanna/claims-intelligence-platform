@@ -60,6 +60,8 @@ The high-cost model is only marginally better than "rank by last year's spend" i
 
 These are scenarios for human review on synthetic data, not forecasts or directives. Denied billed amounts are charges, not collectible savings, so they are converted to allowed-amount terms before sizing. Nothing blocks submissions or restricts clinical care; ED and care-management items need clinical review.
 
+The Providers tab lists providers whose denial-rate interval sits above their specialty peers, with network status and the most common reason. It is a review list: many providers are tested at once and some flags can be chance.
+
 The Denials tab also sizes the filing-deadline alert: for alert days 30 to 75 it shows the queue length and how much of the queue later passed 90 days. It looks back over submitted claims only, so it likely understates late filing.
 
 The dashboard's Recommendations tab lists seven items: prior-authorization status review before submission, filing-deadline monitoring, out-of-network use review, plan access support for non-emergency ED use (moderate severity is not low acuity), outlier-provider billing review, voluntary care-management outreach, and routing high denial-risk claims to a coder. Each shows its assumption, a caveat and a dollar value that is hypothetical.
