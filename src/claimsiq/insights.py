@@ -75,22 +75,26 @@ def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40)
     network status and most common denial reason, because an out-of-network
     provider is expected to deny more in this data.
 
-    One interval per provider with no multiple-comparison adjustment, and claims
-    treated as independent, so some flags can arise by chance. A screen for
-    review, not a finding about a provider."""
+    One interval per provider, so some flags can arise by chance. Each flagged row
+    therefore also says whether it survives a Benjamini-Hochberg adjustment at a
+    5% false discovery rate across every screened provider, using an exact
+    one-sided binomial p-value against the peer rate (treated as fixed). Claims
+    are treated as independent either way. A screen for review, not a finding
+    about a provider."""
     rows = con.execute(
         "WITH p AS (SELECT f.provider_id, pv.specialty, pv.in_network, COUNT(*) AS claims, SUM(f.is_denied) AS denials "
         "FROM fact_claim f JOIN dim_provider pv USING (provider_id) GROUP BY 1, 2, 3), "
         "s AS (SELECT specialty, SUM(claims) AS claims, SUM(denials) AS denials FROM p GROUP BY 1) "
         "SELECT p.provider_id, p.specialty, p.in_network, p.claims, p.denials, s.claims - p.claims, s.denials - p.denials "
         "FROM p JOIN s USING (specialty) ORDER BY p.provider_id").fetchall()
-    screened, flagged = 0, []
+    screened, flagged, p_values = 0, [], {}
     for pid, specialty, in_network, n, d, peer_n, peer_d in rows:
         if n < min_claims or not peer_n:
             continue
         screened += 1
         low, high = validation.wilson_interval(int(d), int(n))
         peer_rate = float(peer_d) / float(peer_n)
+        p_values[pid] = validation.binomial_upper_tail(int(d), int(n), peer_rate)
         if low <= peer_rate:
             continue
         top = con.execute("SELECT denial_reason, COUNT(*) AS c FROM fact_claim WHERE provider_id = ? AND is_denied = 1 "
@@ -98,8 +102,13 @@ def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40)
         flagged.append({"provider_id": pid, "specialty": specialty, "in_network": bool(in_network), "claims": int(n),
                         "denials": int(d), "rate": d / n, "low": low, "high": high, "peer_rate": peer_rate,
                         "top_reason": top[0], "top_reason_claims": int(top[1])})
+    passes = dict(zip(p_values, validation.benjamini_hochberg(list(p_values.values()))))
+    for row in flagged:
+        row["p_value"] = p_values[row["provider_id"]]
+        row["survives_adjustment"] = passes[row["provider_id"]]
     flagged.sort(key=lambda r: (-(r["low"] - r["peer_rate"]), r["provider_id"]))
-    return {"min_claims": min_claims, "providers_screened": screened, "flagged": flagged}
+    return {"min_claims": min_claims, "providers_screened": screened, "flagged": flagged,
+            "surviving": sum(r["survives_adjustment"] for r in flagged), "false_discovery_rate": 0.05}
 
 
 def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, high_cost: dict,

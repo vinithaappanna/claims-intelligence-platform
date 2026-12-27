@@ -6,6 +6,8 @@ show a model is fair, and a large one does not show it is biased in the real wor
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -100,6 +102,30 @@ def performance_by_month(test: pd.DataFrame, train_rate: float, y_col: str = "is
                     "brier": round(brier, 4), "brier_train_rate": round(reference, 4),
                     "brier_skill": round(1 - brier / reference, 4) if reference > 0 else None})
     return out
+
+
+def binomial_upper_tail(k: int, n: int, p: float) -> float:
+    """Exact P(X >= k) for X ~ Binomial(n, p)."""
+    if k <= 0:
+        return 1.0
+    if k > n or p <= 0:
+        return 0.0
+    if p >= 1:
+        return 1.0
+    log_p, log_q = math.log(p), math.log1p(-p)
+    return min(1.0, math.fsum(
+        math.exp(math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * log_p + (n - i) * log_q)
+        for i in range(k, n + 1)))
+
+
+def benjamini_hochberg(p_values: list[float], q: float = 0.05) -> list[bool]:
+    """Which p-values pass the Benjamini-Hochberg step-up rule at false discovery rate q, in input order."""
+    m = len(p_values)
+    cut = 0.0
+    for rank, p in enumerate(sorted(p_values), 1):
+        if p <= q * rank / m:
+            cut = p
+    return [bool(cut) and p <= cut for p in p_values]
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> list[float] | None:

@@ -258,3 +258,15 @@ def test_outreach_capacity_counts_hits_for_each_list_size():
     rows = outreach_capacity(y, model=np.linspace(1, 0, 10), baseline=np.linspace(0, 1, 10), shares=(0.1, 0.3))
     assert [(r["members"], r["model_hits"], r["baseline_hits"], r["model_capture"]) for r in rows] == [
         (1, 1, 0, 0.5), (3, 2, 0, 1.0)]
+
+
+def test_binomial_tail_and_benjamini_hochberg_known_values():
+    from claimsiq.validation import benjamini_hochberg, binomial_upper_tail
+
+    assert binomial_upper_tail(0, 10, 0.3) == 1.0 and binomial_upper_tail(11, 10, 0.3) == 0.0
+    assert abs(binomial_upper_tail(9, 10, 0.5) - 11 / 1024) < 1e-12
+    assert abs(binomial_upper_tail(2, 3, 0.25) - 10 / 64) < 1e-12
+    # thresholds at q=0.05, m=4 are .0125, .025, .0375, .05; the step-up rule keeps .02 and .03 under .0375
+    assert benjamini_hochberg([0.03, 0.9, 0.001, 0.02]) == [True, False, True, True]
+    assert benjamini_hochberg([0.04, 0.6]) == [False, False]
+    assert benjamini_hochberg([]) == []

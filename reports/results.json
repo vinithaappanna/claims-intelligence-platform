@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-26",
+ "generated_on": "2026-12-27",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -10206,7 +10206,9 @@
     "high": 0.5052,
     "peer_rate": 0.0896193425916675,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 34
+    "top_reason_claims": 34,
+    "p_value": 1.22953131775485e-39,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0195",
@@ -10219,7 +10221,9 @@
     "high": 0.4009,
     "peer_rate": 0.08943886302376869,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 56
+    "top_reason_claims": 56,
+    "p_value": 2.653790166087926e-46,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0260",
@@ -10232,7 +10236,9 @@
     "high": 0.2926,
     "peer_rate": 0.09383431597881484,
     "top_reason": "Missing prior authorization",
-    "top_reason_claims": 24
+    "top_reason_claims": 24,
+    "p_value": 4.1482318262706925e-09,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0202",
@@ -10245,7 +10251,9 @@
     "high": 0.1753,
     "peer_rate": 0.06215290633098852,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 248
+    "top_reason_claims": 248,
+    "p_value": 2.2344309308475305e-68,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0238",
@@ -10258,7 +10266,9 @@
     "high": 0.3103,
     "peer_rate": 0.08233774620600581,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 14
+    "top_reason_claims": 14,
+    "p_value": 1.9903370387699456e-07,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0171",
@@ -10271,7 +10281,9 @@
     "high": 0.2122,
     "peer_rate": 0.06980946123521682,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 66
+    "top_reason_claims": 66,
+    "p_value": 3.472613033680211e-18,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0115",
@@ -10284,7 +10296,9 @@
     "high": 0.2893,
     "peer_rate": 0.09849210148396362,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 25
+    "top_reason_claims": 25,
+    "p_value": 1.4378647006421314e-07,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0024",
@@ -10297,7 +10311,9 @@
     "high": 0.2797,
     "peer_rate": 0.09417756916009189,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 18
+    "top_reason_claims": 18,
+    "p_value": 1.1828217307898979e-07,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0189",
@@ -10310,7 +10326,9 @@
     "high": 0.2062,
     "peer_rate": 0.06999216029462707,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 40
+    "top_reason_claims": 40,
+    "p_value": 9.838637881096415e-15,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0085",
@@ -10323,7 +10341,9 @@
     "high": 0.1924,
     "peer_rate": 0.06958592891168926,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 88
+    "top_reason_claims": 88,
+    "p_value": 1.4095688764946938e-19,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0051",
@@ -10336,7 +10356,9 @@
     "high": 0.2404,
     "peer_rate": 0.0967900024503798,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 28
+    "top_reason_claims": 28,
+    "p_value": 1.2999668485597963e-09,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0153",
@@ -10349,7 +10371,9 @@
     "high": 0.1676,
     "peer_rate": 0.06530979422017318,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 170
+    "top_reason_claims": 170,
+    "p_value": 8.39070496911944e-26,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0244",
@@ -10362,7 +10386,9 @@
     "high": 0.1801,
     "peer_rate": 0.06994221767115272,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 92
+    "top_reason_claims": 92,
+    "p_value": 2.914472072218408e-13,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0183",
@@ -10375,7 +10401,9 @@
     "high": 0.1828,
     "peer_rate": 0.05825242718446602,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 48
+    "top_reason_claims": 48,
+    "p_value": 3.27559878028272e-10,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0019",
@@ -10388,7 +10416,9 @@
     "high": 0.1435,
     "peer_rate": 0.06411233515785585,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 281
+    "top_reason_claims": 281,
+    "p_value": 1.8569534408020774e-32,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0291",
@@ -10401,7 +10431,9 @@
     "high": 0.181,
     "peer_rate": 0.07013830602488778,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 47
+    "top_reason_claims": 47,
+    "p_value": 9.934745658983652e-11,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0008",
@@ -10414,7 +10446,9 @@
     "high": 0.1694,
     "peer_rate": 0.06990675435543262,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 100
+    "top_reason_claims": 100,
+    "p_value": 1.005861066651992e-12,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0016",
@@ -10427,7 +10461,9 @@
     "high": 0.1754,
     "peer_rate": 0.07007928678431802,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 77
+    "top_reason_claims": 77,
+    "p_value": 4.424021809861173e-11,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0063",
@@ -10440,7 +10476,9 @@
     "high": 0.1716,
     "peer_rate": 0.07009721511585411,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 82
+    "top_reason_claims": 82,
+    "p_value": 1.454957436083749e-10,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0158",
@@ -10453,7 +10491,9 @@
     "high": 0.1656,
     "peer_rate": 0.07003898171702568,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 94
+    "top_reason_claims": 94,
+    "p_value": 8.818186663914499e-11,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0162",
@@ -10466,7 +10506,9 @@
     "high": 0.1592,
     "peer_rate": 0.07004817643933982,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 87
+    "top_reason_claims": 87,
+    "p_value": 3.919331503576353e-10,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0017",
@@ -10479,7 +10521,9 @@
     "high": 0.2853,
     "peer_rate": 0.08519463943841736,
     "top_reason": "Medical necessity not met",
-    "top_reason_claims": 6
+    "top_reason_claims": 6,
+    "p_value": 0.0007951574939100908,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0188",
@@ -10492,7 +10536,9 @@
     "high": 0.2,
     "peer_rate": 0.09328128210396548,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 51
+    "top_reason_claims": 51,
+    "p_value": 6.576216803485624e-07,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0037",
@@ -10505,7 +10551,9 @@
     "high": 0.1683,
     "peer_rate": 0.07028200357520703,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 48
+    "top_reason_claims": 48,
+    "p_value": 4.1806508154041935e-08,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0223",
@@ -10518,7 +10566,9 @@
     "high": 0.2092,
     "peer_rate": 0.09792357783511488,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 30
+    "top_reason_claims": 30,
+    "p_value": 4.274999448508353e-06,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0249",
@@ -10531,7 +10581,9 @@
     "high": 0.2416,
     "peer_rate": 0.09929248111284326,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 19
+    "top_reason_claims": 19,
+    "p_value": 0.0001238351050556749,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0102",
@@ -10544,7 +10596,9 @@
     "high": 0.2502,
     "peer_rate": 0.09531855680349866,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 21
+    "top_reason_claims": 21,
+    "p_value": 0.0006623109036095113,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0113",
@@ -10557,7 +10611,9 @@
     "high": 0.1577,
     "peer_rate": 0.07033873558183676,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 64
+    "top_reason_claims": 64,
+    "p_value": 7.384647968869979e-07,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0187",
@@ -10570,7 +10626,9 @@
     "high": 0.1438,
     "peer_rate": 0.07039473684210526,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 67
+    "top_reason_claims": 67,
+    "p_value": 1.520205287738373e-05,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0097",
@@ -10583,7 +10641,9 @@
     "high": 0.2171,
     "peer_rate": 0.08466819221967964,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 19
+    "top_reason_claims": 19,
+    "p_value": 0.002026822414006359,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0297",
@@ -10596,7 +10656,9 @@
     "high": 0.1516,
     "peer_rate": 0.07056253413435282,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 46
+    "top_reason_claims": 46,
+    "p_value": 0.00026155932661402795,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0009",
@@ -10609,7 +10671,9 @@
     "high": 0.2104,
     "peer_rate": 0.08499509643674404,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 22
+    "top_reason_claims": 22,
+    "p_value": 0.004346401628738592,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0086",
@@ -10622,7 +10686,9 @@
     "high": 0.1562,
     "peer_rate": 0.060705676090291476,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 23
+    "top_reason_claims": 23,
+    "p_value": 0.003457362965552329,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0215",
@@ -10635,7 +10701,9 @@
     "high": 0.1887,
     "peer_rate": 0.08493696084936961,
     "top_reason": "Timely filing exceeded",
-    "top_reason_claims": 18
+    "top_reason_claims": 18,
+    "p_value": 0.008007993149648703,
+    "survives_adjustment": false
    },
    {
     "provider_id": "P0166",
@@ -10648,7 +10716,9 @@
     "high": 0.1319,
     "peer_rate": 0.06053537709652338,
     "top_reason": "Medical necessity not met",
-    "top_reason_claims": 18
+    "top_reason_claims": 18,
+    "p_value": 0.005280323203659889,
+    "survives_adjustment": true
    },
    {
     "provider_id": "P0159",
@@ -10661,7 +10731,9 @@
     "high": 0.1949,
     "peer_rate": 0.0855457227138643,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 17
+    "top_reason_claims": 17,
+    "p_value": 0.015678105300516113,
+    "survives_adjustment": false
    },
    {
     "provider_id": "P0105",
@@ -10674,9 +10746,13 @@
     "high": 0.2195,
     "peer_rate": 0.08635634028892455,
     "top_reason": "Out-of-network provider",
-    "top_reason_claims": 15
+    "top_reason_claims": 15,
+    "p_value": 0.0314911360542366,
+    "survives_adjustment": false
    }
-  ]
+  ],
+  "surviving": 34,
+  "false_discovery_rate": 0.05
  },
  "providers": [
   {

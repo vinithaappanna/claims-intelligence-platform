@@ -129,8 +129,8 @@ Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient b
 
 - All data is synthetic. Model metrics describe the generator, not real-world performance, and the dollar estimates are scenarios, not forecasts.
 - The PMPM series is noisy from big-ticket claims. The original residual-only 80% band held the next month in 5 of 10 rolling origins. The drawn band uses the larger of the in-sample spread and the one-month-ahead RMSE from those same origins. Its coverage on those origins is not an independent test.
-- Provider outlier flags are screens for review, not findings of fault.
+- Provider outlier flags are screens for review, not findings of fault. The denial-rate screen marks which flags pass a Benjamini-Hochberg check across all screened providers; that check assumes independent claims and a fixed peer rate.
 
 ## Roadmap
 
-Risk-adjusted cohorts, appeal workflow metrics, network adequacy, synthetic X12 837 ingest, per-claim reason codes, data contracts, drift monitoring. See `docs/` for the data dictionary, model card and the generated [product brief](docs/product_brief.md) (every number in it is rendered from the pipeline results).
+Risk-adjusted cohorts, appeal workflow metrics, network adequacy. See `docs/` for the data dictionary, model card and the generated [product brief](docs/product_brief.md) (every number in it is rendered from the pipeline results).

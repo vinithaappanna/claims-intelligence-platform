@@ -355,3 +355,27 @@ def test_dashboard_labels_the_provider_screen_as_a_review_list(built):
 
     html = dashboard.render(built[0])
     assert "Denial rate clearly above specialty peers" in html and "not a finding about a provider" in html
+
+
+def test_provider_screen_marks_which_flags_survive_multiple_testing(built):
+    from claimsiq import dashboard
+    from claimsiq.validation import benjamini_hochberg, binomial_upper_tail
+
+    results, con = built
+    screen = results["provider_screen"]
+    rows = con.execute(
+        "SELECT f.provider_id, p.specialty, COUNT(*), SUM(f.is_denied) FROM fact_claim f "
+        "JOIN dim_provider p USING (provider_id) GROUP BY 1, 2 ORDER BY 1").fetchall()
+    totals = {}
+    for _, specialty, n, d in rows:
+        t = totals.setdefault(specialty, [0, 0])
+        t[0] += n
+        t[1] += d
+    tested = [(pid, binomial_upper_tail(int(d), int(n), (totals[s][1] - d) / (totals[s][0] - n)))
+              for pid, s, n, d in rows if n >= screen["min_claims"] and totals[s][0] > n]
+    assert len(tested) == screen["providers_screened"]
+    passing = {pid for (pid, _), keep in zip(tested, benjamini_hochberg([p for _, p in tested])) if keep}
+    assert {r["provider_id"] for r in screen["flagged"] if r["survives_adjustment"]} == passing & {
+        r["provider_id"] for r in screen["flagged"]}
+    assert screen["surviving"] == sum(r["survives_adjustment"] for r in screen["flagged"])
+    assert "Passes multiple-testing check" in dashboard.render(results)
