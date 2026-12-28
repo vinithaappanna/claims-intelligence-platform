@@ -22,3 +22,7 @@
 **Worklist reasons.** The Denials tab shows the value used by the model and the training reference for each one-at-a-time substitution, with the score change in percentage points. These comparisons describe the fitted model, not a cause or a proposed claim change. Substituted values need not describe a valid claim.
 
 The worklist ranks the all-plan holdout by full denial score, breaking exact ties by claim ID. Displayed scores are rounded. The observed binary label is denied or not denied, not a payment status.
+
+## Risk tiers
+
+The Members tab sets the mean high-cost score of each risk tier beside the observed share with a 95% interval. On the default seed the bottom half is scored below its observed interval, so read the score as a ranking rather than a probability. One split only.

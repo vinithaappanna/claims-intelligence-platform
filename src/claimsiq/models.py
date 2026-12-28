@@ -19,6 +19,8 @@ from sklearn.model_selection import train_test_split
 
 from . import drift, validation
 
+from .validation import wilson_interval
+
 DENIAL_NUMERIC = ["in_network", "prior_auth_required", "prior_auth_obtained", "submit_lag_days", "log_billed",
                   "age", "condition_count", "dup_candidate", "provider_denial_hist"]
 DENIAL_CATEGORICAL = ["plan", "category", "provider_specialty"]
@@ -207,6 +209,35 @@ def outreach_capacity(y: np.ndarray, model: np.ndarray, baseline: np.ndarray,
     return rows
 
 
+TIER_EDGES = (("Top 5%", 0.0, 0.05), ("5% to 20%", 0.05, 0.20), ("20% to 50%", 0.20, 0.50), ("Bottom 50%", 0.50, 1.0))
+
+
+def _against(score: float, interval: list[float]) -> str:
+    """Where a mean score sits relative to the interval around the observed share."""
+    return "below" if score < interval[0] else "above" if score > interval[1] else "inside"
+
+
+def risk_tiers(y: np.ndarray, p: np.ndarray, spend: np.ndarray) -> list[dict]:
+    """Split scored members into tiers by model risk rank and set the mean model
+    score beside the observed high-cost share (with a 95% Wilson interval), so
+    over- or under-prediction shows. Also the mean label-window paid per member
+    and the tier's share of all of it. Ties keep input order."""
+    order = np.argsort(-p, kind="stable")
+    total = float(spend.sum())
+    rows = []
+    for name, lo, hi in TIER_EDGES:
+        idx = order[int(round(len(y) * lo)):int(round(len(y) * hi))]
+        if not len(idx):
+            continue
+        n, hits = len(idx), int(y[idx].sum())
+        rows.append({"tier": name, "members": n, "high_cost": hits, "observed_rate": round(hits / n, 4),
+                     "observed_ci": wilson_interval(hits, n), "mean_score": round(float(p[idx].mean()), 4),
+                     "score_vs_observed": _against(float(p[idx].mean()), wilson_interval(hits, n)),
+                     "mean_paid": round(float(spend[idx].mean()), 2),
+                     "paid_share": round(float(spend[idx].sum()) / total, 4) if total else None})
+    return rows
+
+
 def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 14, label_months: int = 6,
                           top_share: float = 0.05, seed: int = 11) -> dict:
     df = member_features(con, feature_months, label_months)
@@ -250,7 +281,7 @@ def train_high_cost_model(con: duckdb.DuckDBPyConnection, feature_months: int = 
                "auc_baseline_prior_spend": round(float(roc_auc_score(y, naive)), 4),
                "spend_share_top_decile": round(spend_share(p), 4),
                "spend_share_top_decile_baseline": round(spend_share(naive), 4),
-               "capture_curve": curve, "capacity": outreach_capacity(y, p, naive)}
+               "capture_curve": curve, "tiers": risk_tiers(y, p, spend), "capacity": outreach_capacity(y, p, naive)}
     return {"metrics": metrics, "outreach": outreach, "scored": scored,
             "eval": {"y": y, "p": p, "naive": naive}}   # arrays for validation, not written to results.json
 

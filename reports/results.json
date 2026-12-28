@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-27",
+ "generated_on": "2026-12-28",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -2069,6 +2069,64 @@
    {
     "pct_members": 1.0,
     "capture": 1.0
+   }
+  ],
+  "tiers": [
+   {
+    "tier": "Top 5%",
+    "members": 78,
+    "high_cost": 23,
+    "observed_rate": 0.2949,
+    "observed_ci": [
+     0.2052,
+     0.4038
+    ],
+    "mean_score": 0.3309,
+    "score_vs_observed": "inside",
+    "mean_paid": 3846.58,
+    "paid_share": 0.1773
+   },
+   {
+    "tier": "5% to 20%",
+    "members": 233,
+    "high_cost": 15,
+    "observed_rate": 0.0644,
+    "observed_ci": [
+     0.0394,
+     0.1035
+    ],
+    "mean_score": 0.0988,
+    "score_vs_observed": "inside",
+    "mean_paid": 1743.75,
+    "paid_share": 0.2401
+   },
+   {
+    "tier": "20% to 50%",
+    "members": 467,
+    "high_cost": 20,
+    "observed_rate": 0.0428,
+    "observed_ci": [
+     0.0279,
+     0.0652
+    ],
+    "mean_score": 0.0333,
+    "score_vs_observed": "inside",
+    "mean_paid": 1171.19,
+    "paid_share": 0.3232
+   },
+   {
+    "tier": "Bottom 50%",
+    "members": 777,
+    "high_cost": 20,
+    "observed_rate": 0.0257,
+    "observed_ci": [
+     0.0167,
+     0.0394
+    ],
+    "mean_score": 0.0076,
+    "score_vs_observed": "below",
+    "mean_paid": 565.33,
+    "paid_share": 0.2595
    }
   ],
   "capacity": [

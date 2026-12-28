@@ -379,3 +379,26 @@ def test_provider_screen_marks_which_flags_survive_multiple_testing(built):
         r["provider_id"] for r in screen["flagged"]}
     assert screen["surviving"] == sum(r["survives_adjustment"] for r in screen["flagged"])
     assert "Passes multiple-testing check" in dashboard.render(results)
+
+
+def test_risk_tiers_partition_members_and_report_observed_against_score():
+    import numpy as np
+
+    from claimsiq.models import risk_tiers
+
+    p = np.linspace(1.0, 0.0, 40)
+    y = np.array([1, 1] + [0] * 38)
+    spend = np.array([500.0, 300.0] + [200.0 / 38] * 38)
+    rows = risk_tiers(y, p[::1], spend)
+    assert [r["members"] for r in rows] == [2, 6, 12, 20]
+    assert [r["high_cost"] for r in rows] == [2, 0, 0, 0]
+    assert rows[0]["observed_rate"] == 1.0 and rows[0]["paid_share"] == 0.8 and rows[0]["mean_paid"] == 400.0
+    assert rows[0]["observed_ci"][0] < 1.0
+    assert rows[3]["score_vs_observed"] == "above"          # no one in the bottom half was high-cost
+    shuffled = np.random.default_rng(0).permutation(40)
+    assert risk_tiers(y[shuffled], p[shuffled], spend[shuffled]) == rows
+
+
+def test_built_risk_tiers_cover_every_scored_member(built):
+    m = built[0]["high_cost_model"]
+    assert sum(r["members"] for r in m["tiers"]) == m["members_scored"]
