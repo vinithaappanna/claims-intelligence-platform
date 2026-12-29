@@ -402,3 +402,31 @@ def test_risk_tiers_partition_members_and_report_observed_against_score():
 def test_built_risk_tiers_cover_every_scored_member(built):
     m = built[0]["high_cost_model"]
     assert sum(r["members"] for r in m["tiers"]) == m["members_scored"]
+
+
+def test_prior_auth_gap_plans_add_up_to_all_plans(built):
+    rows = built[0]["prior_auth"]
+    assert rows
+    for total in (r for r in rows if r["plan"] == "All plans"):
+        parts = [r for r in rows if r["plan"] != "All plans" and r["category"] == total["category"]]
+        for key in ("required", "missing"):
+            assert sum(r[key] for r in parts) == total[key]
+        assert abs(sum(r["denied_billed_missing"] for r in parts) - total["denied_billed_missing"]) < 0.05
+        lo, hi = total["interval_obtained"]
+        assert lo <= total["denial_rate_obtained"] <= hi
+
+
+def test_prior_auth_gap_counts_only_claims_that_required_it():
+    import duckdb
+
+    from claimsiq.insights import prior_auth_gap
+
+    con = duckdb.connect()
+    con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, prior_auth_required INT, "
+                "prior_auth_obtained INT, is_denied INT, billed_amount DOUBLE)")
+    con.execute("INSERT INTO fact_claim VALUES ('HMO','imaging',1,0,1,100), ('HMO','imaging',1,0,0,50), "
+                "('HMO','imaging',1,1,0,70), ('HMO','imaging',0,0,1,999)")
+    row = prior_auth_gap(con)[0]
+    assert (row["plan"], row["required"], row["missing"], row["denied_billed_missing"]) == ("All plans", 3, 2, 100.0)
+    assert row["denial_rate_missing"] == 0.5 and row["denial_rate_obtained"] == 0.0
+    con.close()

@@ -65,6 +65,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
         "monthly": monthly.round(2).to_dict("records"), "category": cat.round(2).to_dict("records"),
         "denial_reasons": reasons.round(2).to_dict("records"),
         "filing_alerts": insights.filing_alert_table(con),
+        "prior_auth": insights.prior_auth_gap(con),
         "provider_screen": insights.provider_denial_screen(con),
         "providers": prov.round(4).where(prov.notna(), None).to_dict("records"),
     }

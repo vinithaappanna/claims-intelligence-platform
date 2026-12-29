@@ -68,6 +68,40 @@ def filing_alert_table(con: duckdb.DuckDBPyConnection, limit_days: int = 90,
     return {"limit_days": limit_days, "service_months": months, "rows": rows}
 
 
+def prior_auth_gap(con: duckdb.DuckDBPyConnection) -> list[dict]:
+    """Claims that required prior authorization, split by service category: how
+    many had none recorded, and the denial rate with and without it, each with a
+    95% Wilson interval. One set of rows per plan plus all plans. The synthetic
+    generator builds missing authorization in as a cause of denial, so the gap
+    between the two rates shows the workflow, not a finding about any payer.
+    Claims are treated as independent."""
+    groups = con.execute(
+        "SELECT plan, category, prior_auth_obtained, COUNT(*), SUM(is_denied), "
+        "SUM(CASE WHEN is_denied = 1 THEN billed_amount ELSE 0 END) FROM fact_claim "
+        "WHERE prior_auth_required = 1 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
+    cells: dict[tuple, list] = {}
+    for plan, category, obtained, n, denied, billed in groups:
+        for name in (plan, "All plans"):
+            cell = cells.setdefault((name, category), [0, 0, 0.0, 0, 0])   # missing n, denied, billed; obtained n, denied
+            if obtained:
+                cell[3] += int(n)
+                cell[4] += int(denied)
+            else:
+                cell[0] += int(n)
+                cell[1] += int(denied)
+                cell[2] += float(billed)
+    out = []
+    for (plan, category), (mn, md, mb, on, od) in sorted(cells.items()):
+        out.append({"plan": plan, "category": category, "required": mn + on, "missing": mn,
+                    "missing_share": mn / (mn + on),
+                    "denial_rate_missing": md / mn if mn else None,
+                    "interval_missing": validation.wilson_interval(md, mn),
+                    "denial_rate_obtained": od / on if on else None,
+                    "interval_obtained": validation.wilson_interval(od, on),
+                    "denied_billed_missing": round(mb, 2)})
+    return out
+
+
 def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:
     """Providers whose denial rate sits clearly above the rest of their specialty:
     the low end of the provider's 95% Wilson interval is higher than the rate on

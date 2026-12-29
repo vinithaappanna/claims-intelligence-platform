@@ -1,5 +1,5 @@
 {
- "generated_on": "2026-12-28",
+ "generated_on": "2026-12-29",
  "synthetic": true,
  "config": {
   "n_members": 6000,
@@ -10249,6 +10249,458 @@
    }
   ]
  },
+ "prior_auth": [
+  {
+   "plan": "All plans",
+   "category": "imaging",
+   "required": 3607,
+   "missing": 500,
+   "missing_share": 0.1386193512614361,
+   "denial_rate_missing": 0.592,
+   "interval_missing": [
+    0.5484,
+    0.6342
+   ],
+   "denial_rate_obtained": 0.0766012230447377,
+   "interval_obtained": [
+    0.0678,
+    0.0865
+   ],
+   "denied_billed_missing": 1113683.88
+  },
+  {
+   "plan": "All plans",
+   "category": "infusion",
+   "required": 198,
+   "missing": 31,
+   "missing_share": 0.15656565656565657,
+   "denial_rate_missing": 0.41935483870967744,
+   "interval_missing": [
+    0.2642,
+    0.5923
+   ],
+   "denial_rate_obtained": 0.0718562874251497,
+   "interval_obtained": [
+    0.0416,
+    0.1214
+   ],
+   "denied_billed_missing": 137165.18
+  },
+  {
+   "plan": "All plans",
+   "category": "inpatient",
+   "required": 99,
+   "missing": 18,
+   "missing_share": 0.18181818181818182,
+   "denial_rate_missing": 0.5555555555555556,
+   "interval_missing": [
+    0.3372,
+    0.7544
+   ],
+   "denial_rate_obtained": 0.06172839506172839,
+   "interval_obtained": [
+    0.0267,
+    0.1365
+   ],
+   "denied_billed_missing": 59050.57
+  },
+  {
+   "plan": "All plans",
+   "category": "rehab",
+   "required": 2071,
+   "missing": 318,
+   "missing_share": 0.15354901014002897,
+   "denial_rate_missing": 0.610062893081761,
+   "interval_missing": [
+    0.5554,
+    0.6621
+   ],
+   "denial_rate_obtained": 0.07815173987450086,
+   "interval_obtained": [
+    0.0665,
+    0.0917
+   ],
+   "denied_billed_missing": 49434.16
+  },
+  {
+   "plan": "All plans",
+   "category": "surgery",
+   "required": 674,
+   "missing": 120,
+   "missing_share": 0.17804154302670624,
+   "denial_rate_missing": 0.6083333333333333,
+   "interval_missing": [
+    0.5189,
+    0.691
+   ],
+   "denial_rate_obtained": 0.0776173285198556,
+   "interval_obtained": [
+    0.0581,
+    0.1029
+   ],
+   "denied_billed_missing": 2363929.56
+  },
+  {
+   "plan": "EPO",
+   "category": "imaging",
+   "required": 559,
+   "missing": 72,
+   "missing_share": 0.12880143112701253,
+   "denial_rate_missing": 0.6111111111111112,
+   "interval_missing": [
+    0.4956,
+    0.7153
+   ],
+   "denial_rate_obtained": 0.08213552361396304,
+   "interval_obtained": [
+    0.0609,
+    0.1099
+   ],
+   "denied_billed_missing": 160935.89
+  },
+  {
+   "plan": "EPO",
+   "category": "infusion",
+   "required": 30,
+   "missing": 7,
+   "missing_share": 0.23333333333333334,
+   "denial_rate_missing": 0.7142857142857143,
+   "interval_missing": [
+    0.3589,
+    0.9178
+   ],
+   "denial_rate_obtained": 0.043478260869565216,
+   "interval_obtained": [
+    0.0077,
+    0.2099
+   ],
+   "denied_billed_missing": 48970.21
+  },
+  {
+   "plan": "EPO",
+   "category": "inpatient",
+   "required": 14,
+   "missing": 4,
+   "missing_share": 0.2857142857142857,
+   "denial_rate_missing": 0.5,
+   "interval_missing": [
+    0.15,
+    0.85
+   ],
+   "denial_rate_obtained": 0.0,
+   "interval_obtained": [
+    0.0,
+    0.2775
+   ],
+   "denied_billed_missing": 12121.73
+  },
+  {
+   "plan": "EPO",
+   "category": "rehab",
+   "required": 284,
+   "missing": 40,
+   "missing_share": 0.14084507042253522,
+   "denial_rate_missing": 0.625,
+   "interval_missing": [
+    0.4703,
+    0.7578
+   ],
+   "denial_rate_obtained": 0.04918032786885246,
+   "interval_obtained": [
+    0.0284,
+    0.084
+   ],
+   "denied_billed_missing": 6405.73
+  },
+  {
+   "plan": "EPO",
+   "category": "surgery",
+   "required": 93,
+   "missing": 21,
+   "missing_share": 0.22580645161290322,
+   "denial_rate_missing": 0.6190476190476191,
+   "interval_missing": [
+    0.4088,
+    0.7925
+   ],
+   "denial_rate_obtained": 0.08333333333333333,
+   "interval_obtained": [
+    0.0388,
+    0.1701
+   ],
+   "denied_billed_missing": 492907.19
+  },
+  {
+   "plan": "HDHP",
+   "category": "imaging",
+   "required": 924,
+   "missing": 142,
+   "missing_share": 0.15367965367965367,
+   "denial_rate_missing": 0.6126760563380281,
+   "interval_missing": [
+    0.5306,
+    0.6888
+   ],
+   "denial_rate_obtained": 0.07800511508951406,
+   "interval_obtained": [
+    0.0612,
+    0.0989
+   ],
+   "denied_billed_missing": 336824.67
+  },
+  {
+   "plan": "HDHP",
+   "category": "infusion",
+   "required": 61,
+   "missing": 9,
+   "missing_share": 0.14754098360655737,
+   "denial_rate_missing": 0.3333333333333333,
+   "interval_missing": [
+    0.1206,
+    0.6458
+   ],
+   "denial_rate_obtained": 0.11538461538461539,
+   "interval_obtained": [
+    0.054,
+    0.2297
+   ],
+   "denied_billed_missing": 25552.16
+  },
+  {
+   "plan": "HDHP",
+   "category": "inpatient",
+   "required": 23,
+   "missing": 3,
+   "missing_share": 0.13043478260869565,
+   "denial_rate_missing": 0.6666666666666666,
+   "interval_missing": [
+    0.2077,
+    0.9385
+   ],
+   "denial_rate_obtained": 0.05,
+   "interval_obtained": [
+    0.0089,
+    0.2361
+   ],
+   "denied_billed_missing": 8139.36
+  },
+  {
+   "plan": "HDHP",
+   "category": "rehab",
+   "required": 520,
+   "missing": 92,
+   "missing_share": 0.17692307692307693,
+   "denial_rate_missing": 0.5869565217391305,
+   "interval_missing": [
+    0.4848,
+    0.6821
+   ],
+   "denial_rate_obtained": 0.08411214953271028,
+   "interval_obtained": [
+    0.0614,
+    0.1143
+   ],
+   "denied_billed_missing": 13585.66
+  },
+  {
+   "plan": "HDHP",
+   "category": "surgery",
+   "required": 176,
+   "missing": 29,
+   "missing_share": 0.16477272727272727,
+   "denial_rate_missing": 0.6206896551724138,
+   "interval_missing": [
+    0.44,
+    0.7731
+   ],
+   "denial_rate_obtained": 0.04081632653061224,
+   "interval_obtained": [
+    0.0188,
+    0.0862
+   ],
+   "denied_billed_missing": 530246.56
+  },
+  {
+   "plan": "HMO",
+   "category": "imaging",
+   "required": 762,
+   "missing": 101,
+   "missing_share": 0.1325459317585302,
+   "denial_rate_missing": 0.5148514851485149,
+   "interval_missing": [
+    0.4186,
+    0.61
+   ],
+   "denial_rate_obtained": 0.08018154311649017,
+   "interval_obtained": [
+    0.0618,
+    0.1034
+   ],
+   "denied_billed_missing": 189193.88
+  },
+  {
+   "plan": "HMO",
+   "category": "infusion",
+   "required": 38,
+   "missing": 5,
+   "missing_share": 0.13157894736842105,
+   "denial_rate_missing": 0.4,
+   "interval_missing": [
+    0.1176,
+    0.7693
+   ],
+   "denial_rate_obtained": 0.030303030303030304,
+   "interval_obtained": [
+    0.0054,
+    0.1532
+   ],
+   "denied_billed_missing": 33348.17
+  },
+  {
+   "plan": "HMO",
+   "category": "inpatient",
+   "required": 17,
+   "missing": 4,
+   "missing_share": 0.23529411764705882,
+   "denial_rate_missing": 0.25,
+   "interval_missing": [
+    0.0456,
+    0.6994
+   ],
+   "denial_rate_obtained": 0.0,
+   "interval_obtained": [
+    0.0,
+    0.2281
+   ],
+   "denied_billed_missing": 5177.33
+  },
+  {
+   "plan": "HMO",
+   "category": "rehab",
+   "required": 446,
+   "missing": 60,
+   "missing_share": 0.13452914798206278,
+   "denial_rate_missing": 0.5666666666666667,
+   "interval_missing": [
+    0.441,
+    0.6843
+   ],
+   "denial_rate_obtained": 0.07512953367875648,
+   "interval_obtained": [
+    0.0528,
+    0.1058
+   ],
+   "denied_billed_missing": 8513.4
+  },
+  {
+   "plan": "HMO",
+   "category": "surgery",
+   "required": 140,
+   "missing": 24,
+   "missing_share": 0.17142857142857143,
+   "denial_rate_missing": 0.6666666666666666,
+   "interval_missing": [
+    0.4671,
+    0.8203
+   ],
+   "denial_rate_obtained": 0.07758620689655173,
+   "interval_obtained": [
+    0.0414,
+    0.1409
+   ],
+   "denied_billed_missing": 502669.17
+  },
+  {
+   "plan": "PPO",
+   "category": "imaging",
+   "required": 1362,
+   "missing": 185,
+   "missing_share": 0.13582966226138032,
+   "denial_rate_missing": 0.6108108108108108,
+   "interval_missing": [
+    0.539,
+    0.6781
+   ],
+   "denial_rate_obtained": 0.0713678844519966,
+   "interval_obtained": [
+    0.058,
+    0.0875
+   ],
+   "denied_billed_missing": 426729.44
+  },
+  {
+   "plan": "PPO",
+   "category": "infusion",
+   "required": 69,
+   "missing": 10,
+   "missing_share": 0.14492753623188406,
+   "denial_rate_missing": 0.3,
+   "interval_missing": [
+    0.1078,
+    0.6032
+   ],
+   "denial_rate_obtained": 0.06779661016949153,
+   "interval_obtained": [
+    0.0267,
+    0.1618
+   ],
+   "denied_billed_missing": 29294.64
+  },
+  {
+   "plan": "PPO",
+   "category": "inpatient",
+   "required": 45,
+   "missing": 7,
+   "missing_share": 0.15555555555555556,
+   "denial_rate_missing": 0.7142857142857143,
+   "interval_missing": [
+    0.3589,
+    0.9178
+   ],
+   "denial_rate_obtained": 0.10526315789473684,
+   "interval_obtained": [
+    0.0417,
+    0.2413
+   ],
+   "denied_billed_missing": 33612.15
+  },
+  {
+   "plan": "PPO",
+   "category": "rehab",
+   "required": 821,
+   "missing": 126,
+   "missing_share": 0.15347137637028013,
+   "denial_rate_missing": 0.6428571428571429,
+   "interval_missing": [
+    0.5561,
+    0.7212
+   ],
+   "denial_rate_obtained": 0.08633093525179857,
+   "interval_obtained": [
+    0.0677,
+    0.1096
+   ],
+   "denied_billed_missing": 20929.37
+  },
+  {
+   "plan": "PPO",
+   "category": "surgery",
+   "required": 265,
+   "missing": 46,
+   "missing_share": 0.17358490566037735,
+   "denial_rate_missing": 0.5652173913043478,
+   "interval_missing": [
+    0.4225,
+    0.6979
+   ],
+   "denial_rate_obtained": 0.1004566210045662,
+   "interval_obtained": [
+    0.0673,
+    0.1474
+   ],
+   "denied_billed_missing": 838106.64
+  }
+ ],
  "provider_screen": {
   "min_claims": 40,
   "providers_screened": 246,
