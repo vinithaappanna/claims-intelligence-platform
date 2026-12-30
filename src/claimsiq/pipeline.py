@@ -67,6 +67,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
         "filing_alerts": insights.filing_alert_table(con),
         "prior_auth": insights.prior_auth_gap(con),
         "provider_screen": insights.provider_denial_screen(con),
+        "out_of_network": insights.out_of_network_use(con),
         "providers": prov.round(4).where(prov.notna(), None).to_dict("records"),
     }
     return clean_nan(results), con

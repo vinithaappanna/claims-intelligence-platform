@@ -430,3 +430,27 @@ def test_prior_auth_gap_counts_only_claims_that_required_it():
     assert (row["plan"], row["required"], row["missing"], row["denied_billed_missing"]) == ("All plans", 3, 2, 100.0)
     assert row["denial_rate_missing"] == 0.5 and row["denial_rate_obtained"] == 0.0
     con.close()
+
+
+def test_out_of_network_use_splits_dollars_and_denials():
+    import duckdb
+
+    from claimsiq.insights import out_of_network_use
+
+    con = duckdb.connect()
+    con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, in_network INT, allowed_amount DOUBLE, is_denied INT)")
+    con.execute("INSERT INTO fact_claim VALUES ('HMO','lab',0,30,1), ('HMO','lab',1,10,0), ('HMO','lab',1,60,0), ('PPO','lab',1,5,0)")
+    rows = {(r["plan"], r["category"]): r for r in out_of_network_use(con)}
+    hmo = rows[("HMO", "lab")]
+    assert (hmo["claims"], hmo["oon_claims"], hmo["oon_allowed_share"], hmo["oon_mean_allowed"], hmo["in_mean_allowed"]) == (3, 1, 0.3, 30.0, 35.0)
+    assert hmo["oon_denial_rate"] == 1.0 and hmo["in_denial_rate"] == 0.0
+    assert rows[("PPO", "lab")]["oon_mean_allowed"] is None and rows[("All plans", "lab")]["claims"] == 4
+    con.close()
+
+
+def test_built_out_of_network_claims_add_up_across_plans(built):
+    rows = built[0]["out_of_network"]
+    for total in (r for r in rows if r["plan"] == "All plans"):
+        parts = [r for r in rows if r["plan"] != "All plans" and r["category"] == total["category"]]
+        for key in ("claims", "oon_claims"):
+            assert sum(r[key] for r in parts) == total[key]

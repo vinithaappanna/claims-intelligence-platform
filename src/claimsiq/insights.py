@@ -102,6 +102,35 @@ def prior_auth_gap(con: duckdb.DuckDBPyConnection) -> list[dict]:
     return out
 
 
+def out_of_network_use(con: duckdb.DuckDBPyConnection) -> list[dict]:
+    """Out-of-network claims by service category, for each plan and all plans:
+    share of claims, share of allowed dollars, mean allowed per claim in and out
+    of network, and denial rate in and out. The synthetic generator pays more
+    per unit out of network and makes out-of-network status a cause of denial,
+    so those gaps are by construction. Mean allowed is not adjusted for which
+    procedures were done."""
+    groups = con.execute("SELECT plan, category, in_network, COUNT(*), SUM(allowed_amount), SUM(is_denied) "
+                         "FROM fact_claim GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
+    cells: dict[tuple, list] = {}
+    for plan, category, in_network, n, allowed, denied in groups:
+        for name in (plan, "All plans"):
+            cell = cells.setdefault((name, category), [[0, 0.0, 0], [0, 0.0, 0]])   # [out, in]: claims, allowed, denied
+            side = cell[1 if in_network else 0]
+            side[0] += int(n)
+            side[1] += float(allowed or 0)
+            side[2] += int(denied or 0)
+    out = []
+    for (plan, category), ((on, oa, od), (inn, ia, idn)) in sorted(cells.items()):
+        out.append({"plan": plan, "category": category, "claims": on + inn, "oon_claims": on,
+                    "oon_claim_share": on / (on + inn),
+                    "oon_allowed_share": oa / (oa + ia) if oa + ia else None,
+                    "oon_mean_allowed": round(oa / on, 2) if on else None,
+                    "in_mean_allowed": round(ia / inn, 2) if inn else None,
+                    "oon_denial_rate": od / on if on else None,
+                    "in_denial_rate": idn / inn if inn else None})
+    return out
+
+
 def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:
     """Providers whose denial rate sits clearly above the rest of their specialty:
     the low end of the provider's 95% Wilson interval is higher than the rate on
