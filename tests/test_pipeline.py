@@ -454,3 +454,30 @@ def test_built_out_of_network_claims_add_up_across_plans(built):
         parts = [r for r in rows if r["plan"] != "All plans" and r["category"] == total["category"]]
         for key in ("claims", "oon_claims"):
             assert sum(r[key] for r in parts) == total[key]
+
+
+def test_claim_turnaround_measures_both_lags_per_plan_and_overall():
+    import duckdb
+
+    from claimsiq.insights import claim_turnaround
+
+    con = duckdb.connect()
+    con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, service_date DATE, submit_date DATE, "
+                "submit_lag_days INT, adjudication_date DATE)")
+    con.execute("INSERT INTO fact_claim VALUES "
+                "('HMO','lab','2026-01-01','2026-01-05',4,'2026-01-15'), "
+                "('HMO','lab','2026-01-01','2026-01-09',8,'2026-02-18'), "
+                "('PPO','lab','2026-03-01','2026-03-03',2,'2026-03-23')")
+    out = claim_turnaround(con)
+    rows = {r["plan"]: r for r in out["rows"]}
+    assert (rows["All plans"]["claims"], rows["All plans"]["median_submit_days"], rows["All plans"]["median_decision_days"]) == (3, 4, 20)
+    assert rows["HMO"]["median_decision_days"] == 25 and rows["HMO"]["over_30_share"] == 0.5
+    assert rows["PPO"]["p90_decision_days"] == 20
+    assert (out["last_service_date"], out["last_decision_date"]) == ("2026-03-01", "2026-03-23")
+    con.close()
+
+
+def test_built_turnaround_claims_add_up_across_plans(built):
+    rows = built[0]["turnaround"]["rows"]
+    for total in (r for r in rows if r["plan"] == "All plans"):
+        assert total["claims"] == sum(r["claims"] for r in rows if r["plan"] != "All plans" and r["category"] == total["category"])

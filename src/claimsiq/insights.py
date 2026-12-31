@@ -131,6 +131,27 @@ def out_of_network_use(con: duckdb.DuckDBPyConnection) -> list[dict]:
     return out
 
 
+def claim_turnaround(con: duckdb.DuckDBPyConnection) -> dict:
+    """Days from service to submission and from submission to decision, by
+    service category, for each plan and all plans. Only decided claims exist in
+    this data, so it cannot show a backlog or pending age. The synthetic
+    generator draws decision time without regard to plan or category, so those
+    gaps are chance. It also applies no data cut-off, so the latest decision
+    can fall after the last service month; that date is returned."""
+    sql = ("SELECT {plan} AS plan, category, COUNT(*), MEDIAN(submit_lag_days), "
+           "MEDIAN(DATE_DIFF('day', submit_date, adjudication_date)), "
+           "QUANTILE_CONT(DATE_DIFF('day', submit_date, adjudication_date), 0.9), "
+           "AVG((DATE_DIFF('day', submit_date, adjudication_date) > 30)::INTEGER) "
+           "FROM fact_claim WHERE adjudication_date IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2")
+    rows = [{"plan": plan, "category": category, "claims": int(n), "median_submit_days": float(submit),
+             "median_decision_days": float(median), "p90_decision_days": float(p90), "over_30_share": float(late)}
+            for query in (sql.format(plan="'All plans'"), sql.format(plan="plan"))
+            for plan, category, n, submit, median, p90, late in con.execute(query).fetchall()]
+    last_service, last_decision = con.execute("SELECT MAX(service_date), MAX(adjudication_date) FROM fact_claim").fetchone()
+    return {"rows": rows, "last_service_date": str(last_service) if last_service else None,
+            "last_decision_date": str(last_decision) if last_decision else None}
+
+
 def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:
     """Providers whose denial rate sits clearly above the rest of their specialty:
     the low end of the provider's 95% Wilson interval is higher than the rate on
