@@ -59,7 +59,7 @@ def test_failed_quality_gate_preserves_previous_dashboard_and_report(monkeypatch
     monkeypatch.setattr(pipeline.contracts, 'enforce', lambda *args: {})
     monkeypatch.setattr(pipeline.ingest, 'run_etl', lambda *args: con)
     monkeypatch.setattr(pipeline.models, 'denial_features', feature_builder)
-    monkeypatch.setattr(quality, 'quality_report', lambda con: {'gates': [{'gate': 'Monthly mart', 'passed': False}]})
+    monkeypatch.setattr(quality, 'quality_report', lambda con, cutoff: {'gates': [{'gate': 'Monthly mart', 'passed': False}]})
     with pytest.raises(quality.QualityGateError, match='Monthly mart'):
         pipeline.main(['--out', str(dashboard)])
     for path in (dashboard, report):

@@ -71,7 +71,8 @@ def denial_features(con: duckdb.DuckDBPyConnection) -> pd.DataFrame:
     key = ["member_id", "provider_id", "procedure_code", "service_date"]
     df["dup_candidate"] = (df.groupby(key).cumcount() > 0).astype(int)   # an earlier submission exists
     df["log_billed"] = np.log1p(df["billed_amount"])
-    return df
+    # pending claims count as earlier submissions above, but have no outcome to learn from or score against
+    return df[df["is_denied"].notna()].astype({"is_denied": "int64"}).reset_index(drop=True)
 
 
 def rank_denial_worklist(scored: pd.DataFrame, limit: int = 15) -> pd.DataFrame:

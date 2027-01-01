@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import duckdb
 
+from .config import GEN
+
 RULE_DESCRIPTIONS = {
     "duplicate_claim_id": "Same claim id appears more than once in the extract (later copies rejected)",
     "missing_member": "member_id blank",
@@ -59,7 +61,7 @@ def enforce(report: dict) -> None:
         raise QualityGateError('Failed quality gates: ' + '; '.join(failed))
 
 
-def quality_report(con: duckdb.DuckDBPyConnection) -> dict:
+def quality_report(con: duckdb.DuckDBPyConnection, cutoff: str = GEN.data_cutoff) -> dict:
     raw_rows = con.execute("SELECT COUNT(*) FROM raw_claims").fetchone()[0]
     clean_rows = con.execute("SELECT COUNT(*) FROM fact_claim").fetchone()[0]
     rejects = con.execute("SELECT dq_reason, COUNT(*), COALESCE(SUM(ABS(billed_amount)), 0) FROM dq_rejects "
@@ -84,6 +86,10 @@ def quality_report(con: duckdb.DuckDBPyConnection) -> dict:
         ("Every claim maps to an enrolled member-month",
          scalar("SELECT COUNT(*) FROM fact_claim f LEFT JOIN member_months mm ON mm.member_id = f.member_id AND mm.month = f.service_month WHERE mm.member_id IS NULL") == 0),
         ("Monthly mart matches enrollment and claims by plan and service month", mismatch_count == 0),
+        ("No claim date falls after the data cut-off",
+         scalar(f"SELECT COUNT(*) FROM fact_claim WHERE GREATEST(service_date, submit_date, COALESCE(adjudication_date, submit_date)) > DATE '{cutoff}'") == 0),
+        ("Pending claims carry no decision date, reason or payment",
+         scalar("SELECT COUNT(*) FROM fact_claim WHERE is_pending = 1 AND (adjudication_date IS NOT NULL OR denial_reason IS NOT NULL OR allowed_amount <> 0 OR paid_amount <> 0)") == 0),
         ("Raw extract is nonempty and reject rate is under 2%", reject_rate is not None and reject_rate < 0.02),
     ]
     return {"raw_rows": raw_rows, "clean_rows": clean_rows, "rejected_rows": reject_rows,

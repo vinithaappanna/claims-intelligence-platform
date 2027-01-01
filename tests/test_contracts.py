@@ -62,7 +62,7 @@ def test_duplicate_dimension_key_is_structural(raw):
 def test_claims_feed_fails_when_bad_rate_exceeds_tolerance_but_not_for_a_few(raw):
     def corrupt(n):
         def f(d):
-            d.loc[:n - 1, "claim_status"] = "pending"
+            d.loc[:n - 1, "claim_status"] = "voided"
         return f
     _edit(raw, "claims", corrupt(3))
     ok = next(t for t in contracts.check_raw_dir(raw)["tables"] if t["table"] == "claims")

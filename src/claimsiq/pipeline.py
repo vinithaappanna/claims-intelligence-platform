@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -35,17 +34,20 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
     as_of = (pd.Period(end, freq="M").end_time).strftime("%Y-%m-%d")
     con = ingest.run_etl(raw_dir, db_path, cfg.start_month, end, as_of)
     try:
-        dq = quality.quality_report(con)
+        dq = quality.quality_report(con, cfg.data_cutoff)
         quality.enforce(dq)
     except Exception:
         con.close()
         raise
     dq["injected_defects"] = data["defects"]
+    dq["data_cutoff"] = cfg.data_cutoff
+    dq["pending_claims"] = int(con.execute("SELECT SUM(is_pending) FROM fact_claim").fetchone()[0])
+    dq["not_submitted_at_cutoff"] = data["not_submitted_at_cutoff"]
 
     dfeat = models.denial_features(con)
     denial = models.train_denial_model(dfeat)
     high = models.train_high_cost_model(con, feature_months=max(6, cfg.n_months - 8), label_months=6)
-    fc = models.forecast_pmpm(con)
+    fc = models.forecast_pmpm(con, horizon=2)       # two months, so no forecast month passes the data cut-off
     valid = validation.build(dfeat, denial["scored"], high["eval"])
     recs = insights.build_recommendations(con, denial, high)
     kpis = insights.headline_kpis(con)
@@ -59,7 +61,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
                           "GROUP BY 1, 2 ORDER BY 1, 2").df()
     prov = ingest.table(con, "mart_provider")
     results = {
-        "generated_on": date.today().isoformat(), "synthetic": True, "config": cfg.__dict__, "kpis": kpis,
+        "data_cutoff": cfg.data_cutoff, "synthetic": True, "config": cfg.__dict__, "kpis": kpis,
         "quality": dq, "contracts": contract_report, "forecast": fc, "denial_model": denial["metrics"], "validation": valid, "denial_worklist": denial["worklist"],
         "high_cost_model": high["metrics"], "outreach": high["outreach"], "recommendations": recs,
         "monthly": monthly.round(2).to_dict("records"), "category": cat.round(2).to_dict("records"),

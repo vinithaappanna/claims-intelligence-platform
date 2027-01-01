@@ -57,7 +57,7 @@ def test_high_cost_model_beats_random(built):
 
 def test_forecast_shape(built):
     f = built[0]["forecast"]
-    assert len(f["forecast"]) == 3
+    assert len(f["forecast"]) == 2        # two months, none past the data cut-off
     assert 0 <= f["backtest_mape"] < 0.5
 
 
@@ -341,12 +341,12 @@ def test_provider_denial_screen_matches_fact_claim_and_excludes_self_from_peers(
     screen = results["provider_screen"]
     assert 0 < screen["providers_screened"]
     for row in screen["flagged"]:
-        claims, denials = con.execute("SELECT COUNT(*), SUM(is_denied) FROM fact_claim WHERE provider_id = ?",
+        claims, denials = con.execute("SELECT COUNT(*), SUM(is_denied) FROM fact_claim WHERE provider_id = ? AND is_pending = 0",
                                       [row["provider_id"]]).fetchone()
         assert (row["claims"], row["denials"]) == (claims, denials) and claims >= screen["min_claims"]
         peer_n, peer_d = con.execute(
             "SELECT COUNT(*), SUM(f.is_denied) FROM fact_claim f JOIN dim_provider p USING (provider_id) "
-            "WHERE p.specialty = ? AND f.provider_id <> ?", [row["specialty"], row["provider_id"]]).fetchone()
+            "WHERE p.specialty = ? AND f.provider_id <> ? AND f.is_pending = 0", [row["specialty"], row["provider_id"]]).fetchone()
         assert abs(row["peer_rate"] - peer_d / peer_n) < 1e-12 and row["low"] > row["peer_rate"]
 
 
@@ -365,7 +365,7 @@ def test_provider_screen_marks_which_flags_survive_multiple_testing(built):
     screen = results["provider_screen"]
     rows = con.execute(
         "SELECT f.provider_id, p.specialty, COUNT(*), SUM(f.is_denied) FROM fact_claim f "
-        "JOIN dim_provider p USING (provider_id) GROUP BY 1, 2 ORDER BY 1").fetchall()
+        "JOIN dim_provider p USING (provider_id) WHERE f.is_pending = 0 GROUP BY 1, 2 ORDER BY 1").fetchall()
     totals = {}
     for _, specialty, n, d in rows:
         t = totals.setdefault(specialty, [0, 0])
@@ -423,9 +423,9 @@ def test_prior_auth_gap_counts_only_claims_that_required_it():
 
     con = duckdb.connect()
     con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, prior_auth_required INT, "
-                "prior_auth_obtained INT, is_denied INT, billed_amount DOUBLE)")
-    con.execute("INSERT INTO fact_claim VALUES ('HMO','imaging',1,0,1,100), ('HMO','imaging',1,0,0,50), "
-                "('HMO','imaging',1,1,0,70), ('HMO','imaging',0,0,1,999)")
+                "prior_auth_obtained INT, is_denied INT, billed_amount DOUBLE, is_pending INT DEFAULT 0)")
+    con.execute("INSERT INTO fact_claim VALUES ('HMO','imaging',1,0,1,100,0), ('HMO','imaging',1,0,0,50,0), "
+                "('HMO','imaging',1,1,0,70,0), ('HMO','imaging',0,0,1,999,0), ('HMO','imaging',1,0,NULL,500,1)")
     row = prior_auth_gap(con)[0]
     assert (row["plan"], row["required"], row["missing"], row["denied_billed_missing"]) == ("All plans", 3, 2, 100.0)
     assert row["denial_rate_missing"] == 0.5 and row["denial_rate_obtained"] == 0.0
@@ -438,8 +438,8 @@ def test_out_of_network_use_splits_dollars_and_denials():
     from claimsiq.insights import out_of_network_use
 
     con = duckdb.connect()
-    con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, in_network INT, allowed_amount DOUBLE, is_denied INT)")
-    con.execute("INSERT INTO fact_claim VALUES ('HMO','lab',0,30,1), ('HMO','lab',1,10,0), ('HMO','lab',1,60,0), ('PPO','lab',1,5,0)")
+    con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, in_network INT, allowed_amount DOUBLE, is_denied INT, is_pending INT)")
+    con.execute("INSERT INTO fact_claim VALUES ('HMO','lab',0,30,1,0), ('HMO','lab',1,10,0,0), ('HMO','lab',1,60,0,0), ('PPO','lab',1,5,0,0), ('HMO','lab',0,0,NULL,1)")
     rows = {(r["plan"], r["category"]): r for r in out_of_network_use(con)}
     hmo = rows[("HMO", "lab")]
     assert (hmo["claims"], hmo["oon_claims"], hmo["oon_allowed_share"], hmo["oon_mean_allowed"], hmo["in_mean_allowed"]) == (3, 1, 0.3, 30.0, 35.0)
@@ -463,17 +463,18 @@ def test_claim_turnaround_measures_both_lags_per_plan_and_overall():
 
     con = duckdb.connect()
     con.execute("CREATE TABLE fact_claim (plan VARCHAR, category VARCHAR, service_date DATE, submit_date DATE, "
-                "submit_lag_days INT, adjudication_date DATE)")
+                "submit_lag_days INT, adjudication_date DATE, is_pending INT)")
     con.execute("INSERT INTO fact_claim VALUES "
-                "('HMO','lab','2026-01-01','2026-01-05',4,'2026-01-15'), "
-                "('HMO','lab','2026-01-01','2026-01-09',8,'2026-02-18'), "
-                "('PPO','lab','2026-03-01','2026-03-03',2,'2026-03-23')")
+                "('HMO','lab','2026-01-01','2026-01-05',4,'2026-01-15',0), "
+                "('HMO','lab','2026-01-01','2026-01-09',8,'2026-02-18',0), "
+                "('PPO','lab','2026-03-01','2026-03-03',2,'2026-03-23',0), ('PPO','lab','2026-03-01','2026-03-03',2,NULL,1)")
     out = claim_turnaround(con)
     rows = {r["plan"]: r for r in out["rows"]}
     assert (rows["All plans"]["claims"], rows["All plans"]["median_submit_days"], rows["All plans"]["median_decision_days"]) == (3, 4, 20)
     assert rows["HMO"]["median_decision_days"] == 25 and rows["HMO"]["over_30_share"] == 0.5
     assert rows["PPO"]["p90_decision_days"] == 20
     assert (out["last_service_date"], out["last_decision_date"]) == ("2026-03-01", "2026-03-23")
+    assert out["pending"] == {"All plans": 1, "HMO": 0, "PPO": 1}
     con.close()
 
 

@@ -29,21 +29,21 @@
   },
   {
    "batch": "2025-04",
-   "rows_in": 691,
+   "rows_in": 690,
    "new": 690,
    "revised": 0,
    "unchanged": 0,
    "conflict_skipped": 0,
-   "duplicate_in_batch": 1
+   "duplicate_in_batch": 0
   },
   {
    "batch": "2025-05",
-   "rows_in": 703,
+   "rows_in": 704,
    "new": 703,
    "revised": 0,
    "unchanged": 0,
    "conflict_skipped": 0,
-   "duplicate_in_batch": 0
+   "duplicate_in_batch": 1
   },
   {
    "batch": "2025-06",
@@ -56,21 +56,21 @@
   },
   {
    "batch": "2025-07",
-   "rows_in": 688,
+   "rows_in": 689,
    "new": 688,
    "revised": 0,
    "unchanged": 0,
    "conflict_skipped": 0,
-   "duplicate_in_batch": 0
+   "duplicate_in_batch": 1
   },
   {
    "batch": "2025-08",
-   "rows_in": 727,
+   "rows_in": 726,
    "new": 726,
    "revised": 0,
    "unchanged": 0,
    "conflict_skipped": 0,
-   "duplicate_in_batch": 1
+   "duplicate_in_batch": 0
   },
   {
    "batch": "2025-09",
@@ -215,51 +215,6 @@
    "unchanged": 0,
    "conflict_skipped": 0,
    "duplicate_in_batch": 0
-  },
-  {
-   "batch": "2027-01",
-   "rows_in": 13,
-   "new": 13,
-   "revised": 0,
-   "unchanged": 0,
-   "conflict_skipped": 0,
-   "duplicate_in_batch": 0
-  },
-  {
-   "batch": "2027-02",
-   "rows_in": 9,
-   "new": 9,
-   "revised": 0,
-   "unchanged": 0,
-   "conflict_skipped": 0,
-   "duplicate_in_batch": 0
-  },
-  {
-   "batch": "2027-03",
-   "rows_in": 8,
-   "new": 8,
-   "revised": 0,
-   "unchanged": 0,
-   "conflict_skipped": 0,
-   "duplicate_in_batch": 0
-  },
-  {
-   "batch": "2027-04",
-   "rows_in": 6,
-   "new": 6,
-   "revised": 0,
-   "unchanged": 0,
-   "conflict_skipped": 0,
-   "duplicate_in_batch": 0
-  },
-  {
-   "batch": "2027-05",
-   "rows_in": 4,
-   "new": 4,
-   "revised": 0,
-   "unchanged": 0,
-   "conflict_skipped": 0,
-   "duplicate_in_batch": 0
   }
  ],
  "replay": {
@@ -280,17 +235,17 @@
   "conflict_skipped": 0,
   "duplicate_in_batch": 0
  },
- "loaded_rows": 17341,
- "full_load_rows": 17341,
+ "loaded_rows": 17301,
+ "full_load_rows": 17301,
  "claims_revised": 25,
  "baseline_content_matches_full_load": true,
  "replay_leaves_content_unchanged": true,
  "corrected_content_matches_full_recompute": true,
  "digests": {
-  "baseline_incremental": "ee3e692c94529e03f47de22445a3b5234968660a9d7097c82d5e4ce8ccadb834",
-  "baseline_full": "ee3e692c94529e03f47de22445a3b5234968660a9d7097c82d5e4ce8ccadb834",
-  "corrected_incremental": "84acbfe23cdfab09d24b037b5c10b519dbb24e1f85948098906eecec1a801be9",
-  "corrected_full": "84acbfe23cdfab09d24b037b5c10b519dbb24e1f85948098906eecec1a801be9"
+  "baseline_incremental": "3964c552458e092fe9f844ad5c1ccea6621ff9d3d9dd00b3c8434780b7669e15",
+  "baseline_full": "3964c552458e092fe9f844ad5c1ccea6621ff9d3d9dd00b3c8434780b7669e15",
+  "corrected_incremental": "83bd1438f0833648c2ff22f0c758421571c8a3aeeeda65707b4f0d48ba1619ca",
+  "corrected_full": "83bd1438f0833648c2ff22f0c758421571c8a3aeeeda65707b4f0d48ba1619ca"
  },
  "scope": "Compares canonical full-row raw text (all columns, sorted by claim_id), not typed or cleaned values and not downstream marts or models. Duplicate precedence: first row in file order inside a batch, first-loaded across feed batches; only correction batches replace content. The correction batch is synthetic (25 paid amounts x 0.9) and tests mechanics, not real adjudication behaviour."
 }

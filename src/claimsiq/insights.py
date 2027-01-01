@@ -78,7 +78,7 @@ def prior_auth_gap(con: duckdb.DuckDBPyConnection) -> list[dict]:
     groups = con.execute(
         "SELECT plan, category, prior_auth_obtained, COUNT(*), SUM(is_denied), "
         "SUM(CASE WHEN is_denied = 1 THEN billed_amount ELSE 0 END) FROM fact_claim "
-        "WHERE prior_auth_required = 1 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
+        "WHERE prior_auth_required = 1 AND is_pending = 0 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
     cells: dict[tuple, list] = {}
     for plan, category, obtained, n, denied, billed in groups:
         for name in (plan, "All plans"):
@@ -110,7 +110,7 @@ def out_of_network_use(con: duckdb.DuckDBPyConnection) -> list[dict]:
     so those gaps are by construction. Mean allowed is not adjusted for which
     procedures were done."""
     groups = con.execute("SELECT plan, category, in_network, COUNT(*), SUM(allowed_amount), SUM(is_denied) "
-                         "FROM fact_claim GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
+                         "FROM fact_claim WHERE is_pending = 0 GROUP BY 1, 2, 3 ORDER BY 1, 2, 3").fetchall()
     cells: dict[tuple, list] = {}
     for plan, category, in_network, n, allowed, denied in groups:
         for name in (plan, "All plans"):
@@ -133,11 +133,11 @@ def out_of_network_use(con: duckdb.DuckDBPyConnection) -> list[dict]:
 
 def claim_turnaround(con: duckdb.DuckDBPyConnection) -> dict:
     """Days from service to submission and from submission to decision, by
-    service category, for each plan and all plans. Only decided claims exist in
-    this data, so it cannot show a backlog or pending age. The synthetic
-    generator draws decision time without regard to plan or category, so those
-    gaps are chance. It also applies no data cut-off, so the latest decision
-    can fall after the last service month; that date is returned."""
+    service category, for each plan and all plans. Covers decided claims only.
+    Claims still pending at the data cut-off are counted but not timed, and
+    slow ones are the likeliest to be pending, so decision times for recent
+    months lean short. The synthetic generator draws decision time without
+    regard to plan or category, so those gaps are chance."""
     sql = ("SELECT {plan} AS plan, category, COUNT(*), MEDIAN(submit_lag_days), "
            "MEDIAN(DATE_DIFF('day', submit_date, adjudication_date)), "
            "QUANTILE_CONT(DATE_DIFF('day', submit_date, adjudication_date), 0.9), "
@@ -149,7 +149,10 @@ def claim_turnaround(con: duckdb.DuckDBPyConnection) -> dict:
             for plan, category, n, submit, median, p90, late in con.execute(query).fetchall()]
     last_service, last_decision = con.execute("SELECT MAX(service_date), MAX(adjudication_date) FROM fact_claim").fetchone()
     return {"rows": rows, "last_service_date": str(last_service) if last_service else None,
-            "last_decision_date": str(last_decision) if last_decision else None}
+            "last_decision_date": str(last_decision) if last_decision else None,
+            "pending": {plan: int(n) for plan, n in con.execute(
+                "SELECT 'All plans', SUM(is_pending) FROM fact_claim UNION ALL "
+                "SELECT plan, SUM(is_pending) FROM fact_claim GROUP BY 1").fetchall()}}
 
 
 def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:
@@ -167,7 +170,7 @@ def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40)
     about a provider."""
     rows = con.execute(
         "WITH p AS (SELECT f.provider_id, pv.specialty, pv.in_network, COUNT(*) AS claims, SUM(f.is_denied) AS denials "
-        "FROM fact_claim f JOIN dim_provider pv USING (provider_id) GROUP BY 1, 2, 3), "
+        "FROM fact_claim f JOIN dim_provider pv USING (provider_id) WHERE f.is_pending = 0 GROUP BY 1, 2, 3), "
         "s AS (SELECT specialty, SUM(claims) AS claims, SUM(denials) AS denials FROM p GROUP BY 1) "
         "SELECT p.provider_id, p.specialty, p.in_network, p.claims, p.denials, s.claims - p.claims, s.denials - p.denials "
         "FROM p JOIN s USING (specialty) ORDER BY p.provider_id").fetchall()
@@ -206,7 +209,7 @@ def build_recommendations(con: duckdb.DuckDBPyConnection, denial_model: dict, hi
     total_denied = sum(v[1] for v in den.values())
     # Denied BILLED dollars are charges, not money a plan or provider could collect. Convert to an
     # allowed-amount equivalent with the overall allowed/billed ratio before sizing any scenario.
-    ab = con.execute("SELECT SUM(allowed_amount) / SUM(billed_amount) FROM fact_claim").fetchone()[0]
+    ab = con.execute("SELECT SUM(allowed_amount) / SUM(billed_amount) FROM fact_claim WHERE is_pending = 0").fetchone()[0]
 
     pa_n, pa_d = den.get("Missing prior authorization", (0, 0.0))
     if pa_d:

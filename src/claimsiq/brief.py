@@ -28,6 +28,8 @@ Synthetic data only. Figures below are generated from `reports/results.json` (se
 ## Problem
 Health plan operations teams spend effort on denials, out-of-network spend and a small group of high-cost members, but usually see these in separate reports. In this synthetic plan ({results['config']['n_members']:,} members, {k['months']} months, {k['claims']:,} clean claims) the denial rate is {k['denial_rate']:.1%} and denied billed charges are {_usd(k['denied_billed'])}. Billed charges are not collectible dollars. Evidence: the Denials and Cost tabs of the live dashboard. A real plan would need its own data to confirm any of this.
 
+The data is cut off at {results['config']['data_cutoff']}: {results['quality']['pending_claims']:,} claims were still pending then and are left out of denial rates, and {results['quality']['not_submitted_at_cutoff']:,} services not yet submitted are not in the extract.
+
 ## Users and jobs
 | User | Job they are trying to get done | Dashboard area |
 |---|---|---|

@@ -43,18 +43,21 @@ flowchart LR
 
 ## Results (seed 20261129)
 
+**Data cut-off: 2026-12-31.** The extract is what would be known on that day. A claim decided later is pending: it counts as a claim and as billed, not as paid or denied. A service submitted later is not in the extract. No date is moved. The last service months (through October 2026) are therefore incomplete, above all for late-filing denials, which need more than 90 days to happen. That censoring makes the held-out months harder to score and less representative than older ones.
+
 | Measure | Result |
 |---|---|
-| Raw rows / clean rows / rejected | 134,226 / 133,422 / 804 (every injected defect caught, none missed or over-rejected) |
-| Quality gates | 10 of 10 pass |
-| Denial model, ROC AUC (time split, tested on later months) | 0.768 vs 0.681 for a three-rule baseline |
-| Denial model, precision in riskiest 5% of claims | 52.9% (base rate 7.3%) |
-| High-cost member model, top-decile lift | 3.3x vs 3.2x for ranking by prior spend |
-| PMPM forecast, 3-month backtest MAPE | 10.3% (a seasonal-naive baseline scores 8.8% on the same months; over 10 rolling one-month-ahead origins the model scores 7.6% vs 13.5%, but the original residual-only 80% band held the next month in only 5 of 10) |
-| 95% bootstrap interval, denial AUC | 0.754 to 0.783 |
-| 95% bootstrap interval, high-cost lift minus prior-spend lift | -0.89 to +0.94 (includes zero) |
+| Raw rows / clean rows / rejected | 133,845 / 133,047 / 798 (every injected defect caught, none missed or over-rejected) |
+| Data cut-off | 2026-12-31: 102 claims still pending, 380 services not yet submitted and so not in the extract |
+| Quality gates | 12 of 12 pass |
+| Denial model, ROC AUC (time split, tested on later months) | 0.740 vs 0.663 for a three-rule baseline |
+| Denial model, precision in riskiest 5% of claims | 44.0% (base rate 6.7%) |
+| High-cost member model, top-decile lift | 3.2x vs 3.2x for ranking by prior spend |
+| PMPM forecast, 3-month backtest MAPE | 12.6% (a seasonal-naive baseline scores 6.8% on the same months; over 10 rolling one-month-ahead origins the model scores 8.0% vs 12.8%, but the original residual-only 80% band held the next month in only 5 of 10) |
+| 95% bootstrap interval, denial AUC | 0.726 to 0.757 |
+| 95% bootstrap interval, high-cost lift minus prior-spend lift | -1.02 to +0.95 (includes zero) |
 
-The high-cost model is only marginally better than "rank by last year's spend" in this data, and the bootstrap interval on the difference includes zero, so this test set cannot separate them. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines. The Cost & trend tab shows the held-out months side by side with actual, model and seasonal-baseline PMPM. The forecast comparison depends on the evaluation window, and 22 months of history is short, so no winner is claimed. The Models tab also shows denial-model error and calibration by plan and age band, with the observed denial count behind each rate and a distinct reason when AUC cannot be shown. Those tables are diagnostics only: small gaps do not show the model is fair. The fixed-budget review diagnostic also shows what changing the choice among exact cutoff ties could have done to the number of denials captured, using observed outcomes on the synthetic holdout only.
+At the top decile the high-cost model does no better than "rank by last year's spend" in this data, and the bootstrap interval on the difference includes zero, so this test set cannot separate them. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines. The Cost & trend tab shows the held-out months side by side with actual, model and seasonal-baseline PMPM. The forecast comparison depends on the evaluation window, and 22 months of history is short, so no winner is claimed. The Models tab also shows denial-model error and calibration by plan and age band, with the observed denial count behind each rate and a distinct reason when AUC cannot be shown. Those tables are diagnostics only: small gaps do not show the model is fair. The fixed-budget review diagnostic also shows what changing the choice among exact cutoff ties could have done to the number of denials captured, using observed outcomes on the synthetic holdout only.
 
 ### Recommendations (planning scenarios, hypothetical annual values)
 
@@ -79,7 +82,7 @@ The Plan selector recomputes every KPI and chart in the browser, and `?plan=HMO`
 
 | All plans | HMO only (`?plan=HMO`) |
 |---|---|
-| Paid $21.72M, PMPM $179, denial rate 7.4%, 133,422 claims | Paid $5.30M, PMPM $212, denial rate 6.7%, 28,360 claims |
+| Paid $21.64M, PMPM $176, denial rate 7.3%, 133,047 claims | Paid $5.27M, PMPM $208, denial rate 6.6%, 28,302 claims |
 
 ![HMO view](docs/screenshots/overview-HMO.png)
 

@@ -26,6 +26,7 @@ class GenConfig:
     n_providers: int = 320
     start_month: str = "2025-01"      # first service month (inclusive)
     n_months: int = 22
+    data_cutoff: str = "2026-12-31"   # what the extract knows: later decisions are pending, later submissions absent
     seed: int = 20261129
     dirty_rate: float = 0.006         # share of raw rows deliberately corrupted for the DQ layer
 

@@ -8,7 +8,9 @@ SELECT
     s.procedure_code, pr.description AS procedure_desc, pr.category, pr.specialty AS proc_specialty,
     s.place_of_service, s.billed_amount, s.allowed_amount, s.paid_amount, s.member_responsibility,
     s.in_network, s.prior_auth_required, s.prior_auth_obtained,
-    (s.claim_status = 'denied')::INTEGER                       AS is_denied,
+    -- pending claims have no outcome yet: NULL keeps them out of every denial rate
+    CASE WHEN s.claim_status <> 'pending' THEN (s.claim_status = 'denied')::INTEGER END AS is_denied,
+    (s.claim_status = 'pending')::INTEGER                      AS is_pending,
     s.denial_reason,
     m.plan, m.region, m.age, m.sex, m.condition_count,
     pv.specialty AS provider_specialty

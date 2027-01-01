@@ -284,11 +284,32 @@ def corrupt(rng: np.random.Generator, claims: pd.DataFrame, rate: float) -> tupl
     return raw, counts
 
 
+def apply_cutoff(claims: pd.DataFrame, cutoff: str) -> tuple[pd.DataFrame, int]:
+    """The extract as it would look on `cutoff`. No date is moved.
+
+    A claim decided after the cut-off is kept and shown as pending: no decision date, no
+    denial reason and no allowed, paid or member amounts (stored as 0, meaning not yet known).
+    A service not yet submitted by the cut-off cannot be in a claims extract, so it is left
+    out and counted. Returns the claims and that count.
+    """
+    limit = pd.Timestamp(cutoff)
+    submitted = claims["submit_date"] <= limit
+    out = claims[submitted].reset_index(drop=True)
+    pending = out["adjudication_date"] > limit
+    out.loc[pending, "claim_status"] = "pending"
+    out.loc[pending, "denial_reason"] = ""
+    out.loc[pending, ["allowed_amount", "paid_amount", "member_responsibility"]] = 0.0
+    out.loc[pending, "adjudication_date"] = pd.NaT
+    return out, int((~submitted).sum())
+
+
 def generate(cfg: GenConfig):
     rng = np.random.default_rng(cfg.seed)
     members = make_members(rng, cfg)
     providers = make_providers(rng, cfg)
     claims = make_claims(rng, cfg, members, providers)
+    claims, not_submitted = apply_cutoff(claims, cfg.data_cutoff)
     raw, defects = corrupt(rng, claims, cfg.dirty_rate)
     return {"members": members, "providers": providers, "claims_clean": claims, "claims_raw": raw,
-            "procedures": PROC_DF, "defects": defects}
+            "procedures": PROC_DF, "defects": defects,
+            "not_submitted_at_cutoff": not_submitted}
