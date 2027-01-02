@@ -71,6 +71,7 @@ def build_results(cfg: GenConfig = GEN, raw_dir: Path = RAW_DIR, db_path: Path =
         "provider_screen": insights.provider_denial_screen(con),
         "out_of_network": insights.out_of_network_use(con),
         "turnaround": insights.claim_turnaround(con),
+        "risk_adjusted_plans": insights.risk_adjusted_plans(con, seed=cfg.seed),
         "providers": prov.round(4).where(prov.notna(), None).to_dict("records"),
     }
     return clean_nan(results), con

@@ -7,9 +7,12 @@ window to 12 months. These are planning estimates on synthetic data, not forecas
 from __future__ import annotations
 
 import duckdb
+import numpy as np
+import pandas as pd
 
 from . import validation
 from .config import ASSUME, Assumptions
+from .validation import AGE_BINS
 
 
 def _window_months(con: duckdb.DuckDBPyConnection) -> int:
@@ -153,6 +156,74 @@ def claim_turnaround(con: duckdb.DuckDBPyConnection) -> dict:
             "pending": {plan: int(n) for plan, n in con.execute(
                 "SELECT 'All plans', SUM(is_pending) FROM fact_claim UNION ALL "
                 "SELECT plan, SUM(is_pending) FROM fact_claim GROUP BY 1").fetchall()}}
+
+
+def risk_adjusted_plans(con: duckdb.DuckDBPyConnection, months: int = 12,
+                        replicates: int = 2000, seed: int = 20261129) -> dict:
+    """Compare plans after allowing for who is in them (indirect standardization).
+
+    Cells are age band by chronic-condition count (0, 1, 2, 3 or more). The
+    expected allowed dollars for a plan are its member months in each cell times
+    the all-plan allowed per member month in that cell, over the last `months`
+    service months. Observed over expected above 1 means more allowed dollars
+    than the mix alone would suggest. Allowed amounts are used because paid also
+    moves with each plan's cost sharing. The 95% interval resamples members and
+    recomputes the cell rates each time. It does not adjust for anything else."""
+    df = con.execute("""
+        WITH last AS (SELECT MAX(month) AS m FROM member_months),
+        mm AS (SELECT member_id, COUNT(*) AS member_months FROM member_months, last
+               WHERE month > last.m - INTERVAL (?) MONTH GROUP BY 1),
+        spend AS (SELECT f.member_id, SUM(f.allowed_amount) AS allowed, SUM(f.paid_amount) AS paid
+                  FROM fact_claim f
+                  JOIN member_months e ON e.member_id = f.member_id AND e.month = f.service_month, last
+                  WHERE f.service_month > last.m - INTERVAL (?) MONTH GROUP BY 1)
+        SELECT d.member_id, d.plan, d.age, d.condition_count, mm.member_months,
+               COALESCE(s.allowed, 0) AS allowed, COALESCE(s.paid, 0) AS paid
+        FROM mm JOIN dim_member d USING (member_id) LEFT JOIN spend s USING (member_id)
+        ORDER BY d.member_id""", [months, months]).df()
+    if df.empty:
+        return {"months": months, "replicates": replicates, "rows": []}
+    age_band = pd.cut(df["age"], AGE_BINS, labels=False).to_numpy()
+    cell = age_band * 4 + np.minimum(df["condition_count"].to_numpy(), 3)
+    cell = np.unique(cell, return_inverse=True)[1]
+    n_cells = int(cell.max()) + 1
+    plans = sorted(df["plan"].unique())
+    plan_idx = np.searchsorted(plans, df["plan"].to_numpy())
+    mm = df["member_months"].to_numpy(float)
+    allowed = df["allowed"].to_numpy(float)
+
+    def observed_expected(w: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        cell_mm = np.bincount(cell, w * mm, n_cells)
+        rate = np.divide(np.bincount(cell, w * allowed, n_cells), cell_mm, out=np.zeros(n_cells), where=cell_mm > 0)
+        return (np.bincount(plan_idx, w * allowed, len(plans)),
+                np.bincount(plan_idx, w * mm * rate[cell], len(plans)))
+
+    observed, expected = observed_expected(np.ones(len(df)))
+    rng = np.random.default_rng(seed)
+    ratios = np.full((replicates, len(plans)), np.nan)
+    for i in range(replicates):
+        o, e = observed_expected(np.bincount(rng.integers(0, len(df), len(df)), minlength=len(df)).astype(float))
+        np.divide(o, e, out=ratios[i], where=e > 0)
+    overall = allowed.sum() / mm.sum()
+    rows = []
+    for k, plan in enumerate(plans):
+        g = df[plan_idx == k]
+        months_k = float(g["member_months"].sum())
+        oe = float(observed[k] / expected[k]) if expected[k] > 0 else None
+        seen = ratios[:, k][~np.isnan(ratios[:, k])]
+        low, high = np.quantile(seen, [0.025, 0.975]) if len(seen) else (None, None)
+        rows.append({"plan": plan, "members": int(len(g)), "member_months": int(months_k),
+                     "mean_age": round(float((g["age"] * g["member_months"]).sum() / months_k), 1),
+                     "mean_conditions": round(float((g["condition_count"] * g["member_months"]).sum() / months_k), 2),
+                     "paid_pmpm": round(float(g["paid"].sum() / months_k), 2),
+                     "allowed_pmpm": round(float(observed[k] / months_k), 2),
+                     "expected_allowed_pmpm": round(float(expected[k] / months_k), 2),
+                     "observed_to_expected": None if oe is None else round(oe, 3),
+                     "low": None if low is None else round(float(low), 3),
+                     "high": None if high is None else round(float(high), 3),
+                     "adjusted_allowed_pmpm": None if oe is None else round(oe * float(overall), 2)})
+    return {"months": months, "replicates": replicates, "overall_allowed_pmpm": round(float(overall), 2),
+            "last_month": str(con.execute("SELECT MAX(month) FROM member_months").fetchone()[0])[:7], "rows": rows}
 
 
 def provider_denial_screen(con: duckdb.DuckDBPyConnection, min_claims: int = 40) -> dict:

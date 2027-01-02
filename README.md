@@ -59,6 +59,10 @@ flowchart LR
 
 At the top decile the high-cost model does no better than "rank by last year's spend" in this data, and the bootstrap interval on the difference includes zero, so this test set cannot separate them. That is reported as is: prior spend is already a strong signal when frailty is persistent, and the dashboard shows both lines. The Cost & trend tab shows the held-out months side by side with actual, model and seasonal-baseline PMPM. The forecast comparison depends on the evaluation window, and 22 months of history is short, so no winner is claimed. The Models tab also shows denial-model error and calibration by plan and age band, with the observed denial count behind each rate and a distinct reason when AUC cannot be shown. Those tables are diagnostics only: small gaps do not show the model is fair. The fixed-budget review diagnostic also shows what changing the choice among exact cutoff ties could have done to the number of denials captured, using observed outcomes on the synthetic holdout only.
 
+### Plans compared after allowing for age and chronic conditions
+
+The Cost & trend tab compares each plan's allowed dollars with what its mix of age band and chronic-condition count would cost at all-plan rates (12 service months to October 2026). Observed over expected runs from 0.97 (EPO) to 1.02 (PPO), and all four 95% member-bootstrap intervals include 1.00, so no plan can be told apart from its mix here. Paid PMPM differs far more ($152 HDHP to $213 HMO), while allowed PMPM runs $282 to $295; paid also moves with each plan's cost sharing, which the synthetic generator sets. This adjusts for age and condition count only and is not a ranking of plan quality.
+
 ### Recommendations (planning scenarios, hypothetical annual values)
 
 These are scenarios for human review on synthetic data, not forecasts or directives. Denied billed amounts are charges, not collectible savings, so they are converted to allowed-amount terms before sizing. Nothing blocks submissions or restricts clinical care; ED and care-management items need clinical review.
@@ -136,4 +140,4 @@ Python 3.12, DuckDB (SQL ETL and marts), pandas, NumPy, scikit-learn (gradient b
 
 ## Roadmap
 
-Risk-adjusted cohorts, appeal workflow metrics, network adequacy. See `docs/` for the data dictionary, model card and the generated [product brief](docs/product_brief.md) (every number in it is rendered from the pipeline results).
+Appeal workflow metrics, network adequacy. See `docs/` for the data dictionary, model card and the generated [product brief](docs/product_brief.md) (every number in it is rendered from the pipeline results).
